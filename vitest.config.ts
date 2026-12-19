@@ -9,6 +9,8 @@ export default defineConfig({
           name: 'node',
           environment: 'node',
           include: ['test/**/*.test.ts'],
+          // Browser-only: they fetch from the browser-mode server
+          exclude: ['test/**/*.browser.test.ts'],
         },
       },
       {

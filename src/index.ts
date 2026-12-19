@@ -4,5 +4,12 @@
  *
  * @packageDocumentation
  */
+export { HttpError, ReconError, ReconFormatError, SourceChangedError } from './errors.js';
 export { detectFormat, IDENTIFIER_LENGTH, MELD_IDENTIFIER, WALL_IDENTIFIER } from './format.js';
 export type { ReconFormat } from './format.js';
+export { decode, MsgpackReader } from './msgpack.js';
+export type { ReconMap, ReconValue } from './msgpack.js';
+export { fromBytes, readExactly } from './source.js';
+export type { BytesLike, RandomAccessSource, ReadOptions } from './source.js';
+export { DEFAULT_PREFETCH, fromUrl } from './url.js';
+export type { UrlSourceOptions } from './url.js';
