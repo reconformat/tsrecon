@@ -1,0 +1,9 @@
+{
+  "//": "The library sources: declarations must be writable file by file (isolatedDeclarations), which lets tsdown emit them fast.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "isolatedDeclarations": true
+  },
+  "include": ["src"]
+}

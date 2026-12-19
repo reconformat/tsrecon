@@ -1,0 +1,9 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts", "src/node.ts"],
+  "out": "docs",
+  "name": "@reconformat/recon",
+  "readme": "README.md",
+  "excludePrivate": true,
+  "treatWarningsAsErrors": true
+}

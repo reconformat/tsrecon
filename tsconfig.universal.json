@@ -1,0 +1,9 @@
+{
+  "//": "The main entry must not depend on Node: type-check it with no Node types.",
+  "extends": "./tsconfig.src.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/index.ts", "src/format.ts"]
+}
