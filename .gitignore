@@ -5,3 +5,4 @@ coverage/
 *.tgz
 .vitest/
 __screenshots__/
+demo/dist/

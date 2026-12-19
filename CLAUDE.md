@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2, T6 wall reader and T7 writers done; T8 release next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2, T6 wall reader, T7 writers and T8 release tooling done; the first npm release waits on a go-ahead).
 
 ## Commands
 
@@ -21,6 +21,9 @@ npm run test:browser              # vitest browser mode, headless Chromium via P
 npx vitest run test/format.test.ts --project node   # one file
 npm run build                     # tsdown -> dist/, then publint and attw
 npm run docs                      # typedoc -> docs/ (warnings are errors)
+npm run demo                      # the demo page (demo/) on Vite, fixtures served as samples
+node dist/cli/recon-dump.mjs FILE|URL   # canonical JSON, after npm run build
+python ../recon-spec/tools/check.py node dist/cli/recon-dump.mjs   # the spec's own checker
 ```
 
 ## Layout and conventions
@@ -46,7 +49,11 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
 - TypeScript is pinned to 6.0: typedoc 0.28 and typescript-eslint 8 do not support TypeScript 7
   yet. The dev tools need Node 22.18+; the library itself targets ES2022 and Node 22+.
 - CI (`.github/workflows/ci.yml`): Node 22 and 24 on Linux and Windows run the node project;
-  one Linux job runs the browser project. No macOS (free-plan runners never start).
+  one Linux job runs the browser project, one builds the docs and demo, and one runs
+  recon-spec's `tools/check.py` (pinned to the fixtures' commit) against the built `recon-dump`.
+  No macOS (free-plan runners never start). `release.yml` runs on a `v*` tag matching
+  package.json: check, `npm publish --provenance` (trusted publishing, OIDC), demo + typedoc to
+  GitHub Pages.
 
 ## Architecture
 
@@ -131,6 +138,13 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   `ReconFormatError`; randomised blocks (bzip2 ≤ 0.9.0) are refused. 13-32 MB/s on Node, about
   half libbzip2's speed. Not exported from the main entry, so bundlers keep it lazy.
   `test/data/bzip2/make.py` makes the test vectors with Python's bz2 (libbzip2).
+- `dump.ts`: `toCanonical(wall | meld)` and `stringifyCanonical` (integers beyond 2^53 as
+  digits, whole doubles ≥ 2^53 with an exponent, `-0.0`, `NaN`/`Infinity` as Python's json reads
+  them; otherwise another language reads a different value back). `cli.ts` is `recon-dump`
+  (`main(args, out, err)` for tests), `bin.ts` its entry: a second tsdown build, ESM, Node only,
+  `dist/cli/recon-dump.mjs`, the package's `bin`. Exit 1 if unreadable, 2 for usage; warnings to stderr.
+- `demo/`: the demo page (plain DOM + canvas, imports `../src`), built by Vite with the fixtures
+  as its public dir; `?url=` opens a file. Not part of the package.
 - `node.ts`: `fromFile(path)` (FileHandle, positional reads, `await using` closes it),
   `detectFileFormat`.
 

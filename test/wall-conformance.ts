@@ -26,7 +26,7 @@ export function wallConformance(
         }
         const warnings: string[] = [];
         const wall = await openWall(await input(f.file), { onWarning: (m) => warnings.push(m) });
-        expect(compare(parseJson(await loadText(f.expected ?? '')), canonicalWall(wall))).toEqual([]);
+        expect(compare(parseJson(await loadText(f.expected ?? '')), await canonicalWall(wall))).toEqual([]);
         // Section 9: a truncated file is reported, and only then
         expect(wall.truncated).toBe(f.truncated === true);
         expect(warnings.length > 0).toBe(f.truncated === true);

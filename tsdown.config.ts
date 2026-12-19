@@ -1,16 +1,31 @@
 import { defineConfig } from 'tsdown';
 
-export default defineConfig({
-  tsconfig: 'tsconfig.src.json',
-  entry: ['src/index.ts', 'src/node.ts'],
-  format: ['esm', 'cjs'],
-  // The main entry runs anywhere; only ./node uses Node built-ins
-  platform: 'neutral',
-  deps: { neverBundle: [/^node:/] },
-  target: 'es2022',
-  dts: true,
-  sourcemap: true,
-  clean: true,
-  publint: true,
-  attw: { profile: 'node16' },
-});
+export default defineConfig([
+  {
+    tsconfig: 'tsconfig.src.json',
+    entry: ['src/index.ts', 'src/node.ts'],
+    format: ['esm', 'cjs'],
+    // The main entry runs anywhere; only ./node uses Node built-ins
+    platform: 'neutral',
+    deps: { neverBundle: [/^node:/] },
+    target: 'es2022',
+    dts: true,
+    sourcemap: true,
+    clean: true,
+  },
+  {
+    // The recon-dump command: ESM only (top-level await), Node only, self-contained
+    tsconfig: 'tsconfig.src.json',
+    entry: { 'recon-dump': 'src/bin.ts' },
+    outDir: 'dist/cli',
+    format: ['esm'],
+    platform: 'node',
+    target: 'es2022',
+    dts: false,
+    sourcemap: true,
+    clean: false,
+    // Checked last, once both builds are in dist
+    publint: true,
+    attw: { profile: 'node16' },
+  },
+]);

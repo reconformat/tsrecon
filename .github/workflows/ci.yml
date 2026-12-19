@@ -50,7 +50,7 @@ jobs:
       - run: npm run test:browser
 
   docs:
-    name: API docs
+    name: API docs and demo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -60,3 +60,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run docs
+      - run: npm run demo:build
+
+  conformance:
+    # recon-spec's own checker, run against the built recon-dump command
+    name: recon-spec check.py
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: reconformat/recon-spec
+          # The fixtures copied into test/fixtures
+          ref: a37d51b2975ef7fea65d50eb21e1452d41427363
+          path: recon-spec
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: python3 recon-spec/tools/check.py node dist/cli/recon-dump.mjs
