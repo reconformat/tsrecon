@@ -1,0 +1,243 @@
+{
+ "format": "meld",
+ "metadata": {},
+ "objects": {},
+ "tables": {
+  "T1": {
+   "row_count": 2,
+   "samples": {
+    "Time": {
+     "first": [
+      0.0,
+      2.0
+     ],
+     "last": [
+      0.0,
+      2.0
+     ],
+     "metadata": {
+      "desc": "Time in [s]"
+     }
+    },
+    "Ts1": {
+     "first": [
+      0.05000000074505806,
+      0.05000000074505806
+     ],
+     "last": [
+      0.05000000074505806,
+      0.05000000074505806
+     ],
+     "metadata": {
+      "desc": "Time constant of integrator of speed controller [s]"
+     }
+    },
+    "Ts2": {
+     "first": [
+      0.05000000074505806,
+      0.05000000074505806
+     ],
+     "last": [
+      0.05000000074505806,
+      0.05000000074505806
+     ],
+     "metadata": {
+      "desc": "Time constant of integrator of speed controller [s]"
+     }
+    },
+    "mechanics.b1.frameTranslation.frame_b.R.w[3]": {
+     "first": [
+      0.0,
+      0.0
+     ],
+     "last": [
+      0.0,
+      0.0
+     ],
+     "metadata": {
+      "desc": "Absolute angular velocity of local frame, resolved in local frame [rad/s]"
+     }
+    },
+    "mechanics.b1.frameTranslation.frame_b.r_0[2]": {
+     "first": [
+      0.675000011920929,
+      0.675000011920929
+     ],
+     "last": [
+      0.675000011920929,
+      0.675000011920929
+     ],
+     "metadata": {
+      "desc": "Position vector from world frame to the connector frame origin, resolved in world frame [m]"
+     }
+    },
+    "startAngle4": {
+     "first": [
+      0.0,
+      0.0
+     ],
+     "last": [
+      0.0,
+      0.0
+     ],
+     "metadata": {
+      "desc": "Start angle of axis 4 [deg]"
+     }
+    },
+    "startAngle5": {
+     "first": [
+      -110.0,
+      -110.0
+     ],
+     "last": [
+      -110.0,
+      -110.0
+     ],
+     "metadata": {
+      "desc": "Start angle of axis 5 [deg]"
+     }
+    },
+    "startAngle6": {
+     "first": [
+      0.0,
+      0.0
+     ],
+     "last": [
+      0.0,
+      0.0
+     ],
+     "metadata": {
+      "desc": "Start angle of axis 6 [deg]"
+     }
+    }
+   },
+   "variable_count": 2766
+  },
+  "T2": {
+   "row_count": 557,
+   "samples": {
+    "Time": {
+     "first": [
+      0.0,
+      0.0006288590957410634,
+      0.0006288590957410634
+     ],
+     "last": [
+      1.8559999465942383,
+      1.8560450077056885,
+      1.8560450077056885
+     ],
+     "metadata": {
+      "desc": "Time in [s]"
+     }
+    },
+    "axis1.accSensor.a": {
+     "first": [
+      4.588813564895483e-17,
+      4.782426106047605e-17,
+      4.588813564895483e-17
+     ],
+     "last": [
+      -0.008480089716613293,
+      -0.008478978648781776,
+      -0.008478978648781776
+     ],
+     "metadata": {
+      "desc": "Absolute angular acceleration of flange"
+     }
+    },
+    "axis1.accSensor.der(w)": {
+     "first": [
+      4.588813564895483e-17,
+      4.782426106047605e-17,
+      4.588813564895483e-17
+     ],
+     "last": [
+      -0.008480089716613293,
+      -0.008478978648781776,
+      -0.008478978648781776
+     ],
+     "metadata": {
+      "desc": "der(Absolute angular velocity of flange) [rad/s2]"
+     }
+    },
+    "mechanics.b1.frame_a.f[1]": {
+     "first": [
+      3.97571981507693e-15,
+      4.1434645258852775e-15,
+      3.97571981507693e-15
+     ],
+     "last": [
+      0.30020326375961304,
+      0.30016621947288513,
+      0.30016621947288513
+     ],
+     "metadata": {
+      "desc": "Cut-force resolved in connector frame [N]"
+     }
+    },
+    "mechanics.b1.frame_a.f[2]": {
+     "first": [
+      1307.6729736328125,
+      1307.6729736328125,
+      1307.6729736328125
+     ],
+     "last": [
+      1307.7431640625,
+      1307.744873046875,
+      1307.744873046875
+     ],
+     "metadata": {
+      "desc": "Cut-force resolved in connector frame [N]"
+     }
+    },
+    "pathPlanning.pathToAxis6.qdd[5]": {
+     "first": [
+      26.399999618530273,
+      26.399999618530273,
+      26.399999618530273
+     ],
+     "last": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metadata": {
+      "desc": ""
+     }
+    },
+    "pathPlanning.pathToAxis6.qdd[6]": {
+     "first": [
+      5.400000095367432,
+      5.400000095367432,
+      5.400000095367432
+     ],
+     "last": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metadata": {
+      "desc": ""
+     }
+    },
+    "pathPlanning.terminateSimulation.condition": {
+     "first": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "last": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "metadata": {
+      "desc": "Terminate simulation when condition becomes true [:#(type=Boolean)]"
+     }
+    }
+   },
+   "variable_count": 3135
+  }
+ }
+}

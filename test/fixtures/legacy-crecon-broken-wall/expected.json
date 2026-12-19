@@ -1,0 +1,412 @@
+{
+ "format": "wall",
+ "metadata": {},
+ "objects": {},
+ "tables": {
+  "myTable": {
+   "metadata": {},
+   "variables": {
+    "variable0": {
+     "metadata": {},
+     "values": []
+    },
+    "variable1": {
+     "metadata": {},
+     "values": []
+    },
+    "variable10": {
+     "metadata": {},
+     "values": []
+    },
+    "variable11": {
+     "metadata": {},
+     "values": []
+    },
+    "variable12": {
+     "metadata": {},
+     "values": []
+    },
+    "variable13": {
+     "metadata": {},
+     "values": []
+    },
+    "variable14": {
+     "metadata": {},
+     "values": []
+    },
+    "variable15": {
+     "metadata": {},
+     "values": []
+    },
+    "variable16": {
+     "metadata": {},
+     "values": []
+    },
+    "variable17": {
+     "metadata": {},
+     "values": []
+    },
+    "variable18": {
+     "metadata": {},
+     "values": []
+    },
+    "variable19": {
+     "metadata": {},
+     "values": []
+    },
+    "variable2": {
+     "metadata": {},
+     "values": []
+    },
+    "variable20": {
+     "metadata": {},
+     "values": []
+    },
+    "variable21": {
+     "metadata": {},
+     "values": []
+    },
+    "variable22": {
+     "metadata": {},
+     "values": []
+    },
+    "variable23": {
+     "metadata": {},
+     "values": []
+    },
+    "variable24": {
+     "metadata": {},
+     "values": []
+    },
+    "variable25": {
+     "metadata": {},
+     "values": []
+    },
+    "variable26": {
+     "metadata": {},
+     "values": []
+    },
+    "variable27": {
+     "metadata": {},
+     "values": []
+    },
+    "variable28": {
+     "metadata": {},
+     "values": []
+    },
+    "variable29": {
+     "metadata": {},
+     "values": []
+    },
+    "variable3": {
+     "metadata": {},
+     "values": []
+    },
+    "variable30": {
+     "metadata": {},
+     "values": []
+    },
+    "variable31": {
+     "metadata": {},
+     "values": []
+    },
+    "variable32": {
+     "metadata": {},
+     "values": []
+    },
+    "variable33": {
+     "metadata": {},
+     "values": []
+    },
+    "variable34": {
+     "metadata": {},
+     "values": []
+    },
+    "variable35": {
+     "metadata": {},
+     "values": []
+    },
+    "variable36": {
+     "metadata": {},
+     "values": []
+    },
+    "variable37": {
+     "metadata": {},
+     "values": []
+    },
+    "variable38": {
+     "metadata": {},
+     "values": []
+    },
+    "variable39": {
+     "metadata": {},
+     "values": []
+    },
+    "variable4": {
+     "metadata": {},
+     "values": []
+    },
+    "variable40": {
+     "metadata": {},
+     "values": []
+    },
+    "variable41": {
+     "metadata": {},
+     "values": []
+    },
+    "variable42": {
+     "metadata": {},
+     "values": []
+    },
+    "variable43": {
+     "metadata": {},
+     "values": []
+    },
+    "variable44": {
+     "metadata": {},
+     "values": []
+    },
+    "variable45": {
+     "metadata": {},
+     "values": []
+    },
+    "variable46": {
+     "metadata": {},
+     "values": []
+    },
+    "variable47": {
+     "metadata": {},
+     "values": []
+    },
+    "variable48": {
+     "metadata": {},
+     "values": []
+    },
+    "variable49": {
+     "metadata": {},
+     "values": []
+    },
+    "variable5": {
+     "metadata": {},
+     "values": []
+    },
+    "variable50": {
+     "metadata": {},
+     "values": []
+    },
+    "variable51": {
+     "metadata": {},
+     "values": []
+    },
+    "variable52": {
+     "metadata": {},
+     "values": []
+    },
+    "variable53": {
+     "metadata": {},
+     "values": []
+    },
+    "variable54": {
+     "metadata": {},
+     "values": []
+    },
+    "variable55": {
+     "metadata": {},
+     "values": []
+    },
+    "variable56": {
+     "metadata": {},
+     "values": []
+    },
+    "variable57": {
+     "metadata": {},
+     "values": []
+    },
+    "variable58": {
+     "metadata": {},
+     "values": []
+    },
+    "variable59": {
+     "metadata": {},
+     "values": []
+    },
+    "variable6": {
+     "metadata": {},
+     "values": []
+    },
+    "variable60": {
+     "metadata": {},
+     "values": []
+    },
+    "variable61": {
+     "metadata": {},
+     "values": []
+    },
+    "variable62": {
+     "metadata": {},
+     "values": []
+    },
+    "variable63": {
+     "metadata": {},
+     "values": []
+    },
+    "variable64": {
+     "metadata": {},
+     "values": []
+    },
+    "variable65": {
+     "metadata": {},
+     "values": []
+    },
+    "variable66": {
+     "metadata": {},
+     "values": []
+    },
+    "variable67": {
+     "metadata": {},
+     "values": []
+    },
+    "variable68": {
+     "metadata": {},
+     "values": []
+    },
+    "variable69": {
+     "metadata": {},
+     "values": []
+    },
+    "variable7": {
+     "metadata": {},
+     "values": []
+    },
+    "variable70": {
+     "metadata": {},
+     "values": []
+    },
+    "variable71": {
+     "metadata": {},
+     "values": []
+    },
+    "variable72": {
+     "metadata": {},
+     "values": []
+    },
+    "variable73": {
+     "metadata": {},
+     "values": []
+    },
+    "variable74": {
+     "metadata": {},
+     "values": []
+    },
+    "variable75": {
+     "metadata": {},
+     "values": []
+    },
+    "variable76": {
+     "metadata": {},
+     "values": []
+    },
+    "variable77": {
+     "metadata": {},
+     "values": []
+    },
+    "variable78": {
+     "metadata": {},
+     "values": []
+    },
+    "variable79": {
+     "metadata": {},
+     "values": []
+    },
+    "variable8": {
+     "metadata": {},
+     "values": []
+    },
+    "variable80": {
+     "metadata": {},
+     "values": []
+    },
+    "variable81": {
+     "metadata": {},
+     "values": []
+    },
+    "variable82": {
+     "metadata": {},
+     "values": []
+    },
+    "variable83": {
+     "metadata": {},
+     "values": []
+    },
+    "variable84": {
+     "metadata": {},
+     "values": []
+    },
+    "variable85": {
+     "metadata": {},
+     "values": []
+    },
+    "variable86": {
+     "metadata": {},
+     "values": []
+    },
+    "variable87": {
+     "metadata": {},
+     "values": []
+    },
+    "variable88": {
+     "metadata": {},
+     "values": []
+    },
+    "variable89": {
+     "metadata": {},
+     "values": []
+    },
+    "variable9": {
+     "metadata": {},
+     "values": []
+    },
+    "variable90": {
+     "metadata": {},
+     "values": []
+    },
+    "variable91": {
+     "metadata": {},
+     "values": []
+    },
+    "variable92": {
+     "metadata": {},
+     "values": []
+    },
+    "variable93": {
+     "metadata": {},
+     "values": []
+    },
+    "variable94": {
+     "metadata": {},
+     "values": []
+    },
+    "variable95": {
+     "metadata": {},
+     "values": []
+    },
+    "variable96": {
+     "metadata": {},
+     "values": []
+    },
+    "variable97": {
+     "metadata": {},
+     "values": []
+    },
+    "variable98": {
+     "metadata": {},
+     "values": []
+    },
+    "variable99": {
+     "metadata": {},
+     "values": []
+    }
+   }
+  }
+ }
+}

@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack and T3 transforms done; T4 meld reader next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms and T4 meld reader done; T5 bz2 next).
 
 ## Commands
 
@@ -33,7 +33,11 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
 - Tests are in `test/`. Every `*.test.ts` runs in both vitest projects (`vitest.config.ts`), except
   `test/node.test.ts` and `*.node.test.ts` (Node only) and `*.browser.test.ts` (Chromium only:
   they fetch from the browser-mode Vite server, which honours Range). `test/data/` holds files
-  they serve.
+  they serve. `test/fixtures/` is a verbatim copy of `../recon-spec/fixtures` (recon-spec a37d51b;
+  refresh with `cp -r ../recon-spec/fixtures/. test/fixtures/`); prettier must not touch it
+  (`.prettierignore`). `meld-conformance.ts` runs the meld fixtures from files on Node and over
+  HTTP Range in Chromium, comparing canonical JSON as `tools/compare.py` does (`canonical.ts`).
+  `build.ts` is a test msgpack encoder and meld builder.
 - Build: tsdown (the maintained successor of tsup), `platform: 'neutral'`, ESM `.js` + CJS
   `.cjs` + `.d.ts`/`.d.cts`; `exports` in package.json names each with its own types.
 - TypeScript is pinned to 6.0: typedoc 0.28 and typescript-eslint 8 do not support TypeScript 7
@@ -70,6 +74,20 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   `applyTransform` (inv: negate numbers/bigints, not booleans; aff: `x*s + o` in double, bigints
   too, booleans and other types unchanged), `applyTransformToArray`, `applyTransformToNumbers`
   (any numeric array to `Float64Array`, optionally in place).
+- `meld.ts`: `openMeld(input, options)` takes a source, a URL (fromUrl options pass through) or
+  bytes/Blob; one `headerRead` (64 KiB) read, a second only for a bigger header. Header parsing
+  follows section 3 (absent/nil/{} alike, unknown keys ignored, `own()` lookups so names like
+  `__proto__` are safe). `MeldTable`: `variables` (`vars` order), `variableMetadata`,
+  `transform`, `isAvailable` (6.4: `i`/`l` not unsigned integers → `MissingDataError` on read),
+  `data(v, {numeric})` (Float64Array when every value is a number a double holds exactly, else
+  values; always the caller's own copy), `numbers` (nil → NaN, other non-numbers refused),
+  `columns(vs)` (blocks within 16 KiB of each other fetched in one read). Decoded columns are kept
+  untransformed in a byte-bounded LRU keyed by block (`offset:length`), so an alias reuses its
+  signal's column; concurrent reads of one block share one request. Invalid transforms warn once
+  (`onWarning`) and read untransformed (8.3). Blocks overlapping the header are refused; one past
+  the end fails in `readExactly` (no size request). Compressed blocks need `options.decompress`
+  until T5 (the header is readable; data never returned undecoded, 7.4). Reading all 5901
+  variables of fullRobot.mld takes about 55 ms on Node.
 - `node.ts`: `fromFile(path)` (FileHandle, positional reads, `await using` closes it),
   `detectFileFormat`.
 

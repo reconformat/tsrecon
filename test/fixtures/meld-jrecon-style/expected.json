@@ -1,0 +1,36 @@
+{
+ "format": "meld",
+ "metadata": {},
+ "objects": {},
+ "tables": {
+  "T": {
+   "metadata": {},
+   "variables": {
+    "neg_x": {
+     "metadata": {},
+     "values": [
+      -2.0,
+      -4.0,
+      -8.0
+     ]
+    },
+    "time": {
+     "metadata": {},
+     "values": [
+      0.0,
+      0.5,
+      1.0
+     ]
+    },
+    "x": {
+     "metadata": {},
+     "values": [
+      2.0,
+      4.0,
+      8.0
+     ]
+    }
+   }
+  }
+ }
+}

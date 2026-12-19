@@ -2,3 +2,4 @@ dist
 docs
 coverage
 package-lock.json
+test/fixtures

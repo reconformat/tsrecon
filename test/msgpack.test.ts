@@ -143,18 +143,23 @@ describe('MsgpackReader', () => {
     expect(r.read()).toBe(5);
   });
 
-  it('reads numbers as doubles, and nothing else', () => {
+  it('reads numbers a double holds exactly, and nothing else', () => {
     const f = new Uint8Array(5);
     f[0] = 0xca;
     new DataView(f.buffer).setFloat32(1, 1.5);
-    const r = new MsgpackReader(b(0x05, 0xf0, 0xd1, be(-300, 2), f, 0xcf, be(2n ** 60n, 8), 0xc0, 0xa1, 'a'));
+    const r = new MsgpackReader(
+      b(0x05, 0xf0, 0xd1, be(-300, 2), f, 0xcf, be(2 ** 53 - 1, 8), 0xd3, be(2n ** 60n, 8), 0xc0, 0xa1, 'a'),
+    );
     expect([r.readNumber(), r.readNumber(), r.readNumber(), r.readNumber(), r.readNumber()]).toEqual([
       5,
       -16,
       -300,
       1.5,
-      2 ** 60,
+      2 ** 53 - 1,
     ]);
+    // 2^60 is not exact as a double: left unread, for read() to give a bigint
+    expect(r.readNumber()).toBeUndefined();
+    expect(r.read()).toBe(2n ** 60n);
     expect(r.readNumber()).toBeUndefined();
     expect(r.read()).toBeNull();
     expect(r.readNumber()).toBeUndefined();

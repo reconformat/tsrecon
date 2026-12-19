@@ -1,0 +1,60 @@
+{
+ "format": "wall",
+ "metadata": {},
+ "objects": {
+  "status": {
+   "fields": {
+    "step": 5
+   },
+   "metadata": {}
+  }
+ },
+ "tables": {
+  "fast": {
+   "metadata": {},
+   "variables": {
+    "t": {
+     "metadata": {},
+     "values": [
+      0.0,
+      0.1,
+      0.2,
+      0.30000000000000004,
+      0.4,
+      0.5
+     ]
+    },
+    "v": {
+     "metadata": {},
+     "values": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ]
+    }
+   }
+  },
+  "slow": {
+   "metadata": {},
+   "variables": {
+    "t": {
+     "metadata": {},
+     "values": [
+      0.2,
+      0.5
+     ]
+    },
+    "w": {
+     "metadata": {},
+     "values": [
+      -2.0,
+      -5.0
+     ]
+    }
+   }
+  }
+ }
+}

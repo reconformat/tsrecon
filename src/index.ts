@@ -23,3 +23,5 @@ export {
   parseTransform,
 } from './transform.js';
 export type { NumericArray, Transform } from './transform.js';
+export { MeldObject, MeldReader, MeldTable, MissingDataError, openMeld } from './meld.js';
+export type { DataOptions, MeldInput, MeldOptions } from './meld.js';

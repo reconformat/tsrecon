@@ -1,0 +1,33 @@
+{
+ "format": "wall",
+ "metadata": {},
+ "objects": {
+  "o": {
+   "fields": {
+    "x": 1
+   },
+   "metadata": {}
+  }
+ },
+ "tables": {
+  "T": {
+   "metadata": {},
+   "variables": {
+    "a": {
+     "metadata": {},
+     "values": [
+      1,
+      2
+     ]
+    },
+    "b": {
+     "metadata": {},
+     "values": [
+      -1,
+      -2
+     ]
+    }
+   }
+  }
+ }
+}

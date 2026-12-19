@@ -149,9 +149,9 @@ export class MsgpackReader {
   }
 
   /**
-   * Reads the next value if it is a number (an integer or float), as a
-   * double; integers beyond 2^53 are rounded. Returns `undefined`, leaving the
-   * value unread, if it is anything else. The fast path for numeric columns.
+   * Reads the next value if it is a number a double holds exactly: a float,
+   * or an integer within 2^53. Returns `undefined`, leaving the value unread,
+   * for anything else, larger integers included. The fast path for numeric columns.
    */
   readNumber(): number | undefined {
     const b = this.peekByte();
@@ -174,11 +174,13 @@ export class MsgpackReader {
       case 0xd2:
         return this.read() as number;
       case 0xcf:
-        this.pos++;
-        return Number(this.view.getBigUint64(this.advance(8)));
-      case 0xd3:
-        this.pos++;
-        return Number(this.view.getBigInt64(this.advance(8)));
+      case 0xd3: {
+        const at = this.pos;
+        const value = this.read();
+        if (typeof value === 'number') return value;
+        this.pos = at;
+        return undefined;
+      }
       default:
         return undefined;
     }

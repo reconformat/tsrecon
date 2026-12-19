@@ -1,0 +1,166 @@
+{
+ "format": "wall",
+ "metadata": {
+  "tags": [
+   "a",
+   "b"
+  ],
+  "title": "full",
+  "version": 1
+ },
+ "objects": {
+  "params": {
+   "fields": {
+    "k": 1.5,
+    "name": "x",
+    "nested": {
+     "c": 3
+    }
+   },
+   "metadata": {
+    "source": "model.mo"
+   }
+  },
+  "result": {
+   "fields": {
+    "err": null,
+    "ok": true
+   },
+   "metadata": {}
+  }
+ },
+ "tables": {
+  "run": {
+   "metadata": {
+    "solver": "dassl",
+    "tolerance": 1e-06
+   },
+   "variables": {
+    "flag": {
+     "metadata": {},
+     "values": [
+      true,
+      false,
+      true,
+      false
+     ]
+    },
+    "flag_aff": {
+     "metadata": {},
+     "values": [
+      true,
+      false,
+      true,
+      false
+     ]
+    },
+    "label": {
+     "metadata": {},
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    },
+    "label2": {
+     "metadata": {},
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    },
+    "label_inv": {
+     "metadata": {},
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    },
+    "n": {
+     "metadata": {},
+     "values": [
+      0,
+      1,
+      -2,
+      3
+     ]
+    },
+    "n_scaled": {
+     "metadata": {},
+     "values": [
+      -1.0,
+      1.5,
+      -6.0,
+      6.5
+     ]
+    },
+    "neg_n": {
+     "metadata": {},
+     "values": [
+      0,
+      -1,
+      2,
+      -3
+     ]
+    },
+    "neg_pos": {
+     "metadata": {},
+     "values": [
+      -0.0,
+      -0.125,
+      0.5,
+      -2.0
+     ]
+    },
+    "notflag": {
+     "metadata": {},
+     "values": [
+      false,
+      true,
+      false,
+      true
+     ]
+    },
+    "pos": {
+     "metadata": {
+      "desc": "position",
+      "units": "m"
+     },
+     "values": [
+      0.0,
+      0.125,
+      -0.5,
+      2.0
+     ]
+    },
+    "pos_mm": {
+     "metadata": {
+      "units": "mm"
+     },
+     "values": [
+      0.0,
+      125.0,
+      -500.0,
+      2000.0
+     ]
+    },
+    "time": {
+     "metadata": {
+      "units": "s"
+     },
+     "values": [
+      0.0,
+      0.5,
+      1.0,
+      1.5
+     ]
+    }
+   }
+  }
+ }
+}
