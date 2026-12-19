@@ -1,0 +1,82 @@
+{
+  "name": "@reconformat/recon",
+  "version": "0.1.0-dev",
+  "description": "Read and write recon wall and meld simulation results in the browser and on Node.",
+  "license": "MIT",
+  "author": "The recon contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reconformat/tsrecon.git"
+  },
+  "homepage": "https://github.com/reconformat/tsrecon#readme",
+  "bugs": "https://github.com/reconformat/tsrecon/issues",
+  "keywords": [
+    "recon",
+    "simulation",
+    "results",
+    "msgpack",
+    "modelica",
+    "time series"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p tsconfig.universal.json",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
+    "test:all": "vitest run",
+    "docs": "typedoc",
+    "check": "npm run typecheck && npm run lint && npm run build && npm run test:all"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/browser-playwright": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.11",
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
