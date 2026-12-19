@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold and T2 I/O + msgpack done; T3 transforms next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack and T3 transforms done; T4 meld reader next).
 
 ## Commands
 
@@ -63,6 +63,13 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   ignored) keeps the whole body; 416 is end of file; the first ETag/Last-Modified seen must not
   change. `size()` uses the prefetch's Content-Range, else HEAD Content-Length (not when
   Content-Encoding is set). Only single `bytes=a-b` ranges are sent: CORS-safelisted, no preflight.
+- `transform.ts` (section 8): `parseTransform` strips only U+0020, matches the 8.1 grammar exactly
+  (the same regex as `../recon-spec/tools/reference_reader.py`; agrees with it on every case tried)
+  and uses `Number`, so no locale; `undefined` for nil/empty, `InvalidTransformError` otherwise (the
+  readers will warn and return base values, 8.3). `formatTransform` for writers (refuses non-finite).
+  `applyTransform` (inv: negate numbers/bigints, not booleans; aff: `x*s + o` in double, bigints
+  too, booleans and other types unchanged), `applyTransformToArray`, `applyTransformToNumbers`
+  (any numeric array to `Float64Array`, optionally in place).
 - `node.ts`: `fromFile(path)` (FileHandle, positional reads, `await using` closes it),
   `detectFileFormat`.
 
