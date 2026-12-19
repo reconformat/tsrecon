@@ -24,7 +24,8 @@
     "node": ">=22"
   },
   "bin": {
-    "recon-dump": "./dist/cli/recon-dump.mjs"
+    "recon-dump": "./dist/cli/recon-dump.mjs",
+    "recon-write": "./dist/cli/recon-write.mjs"
   },
   "files": [
     "dist"
