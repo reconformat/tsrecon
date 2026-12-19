@@ -20,6 +20,17 @@ export function meldConformance(
 
     for (const f of melds) {
       it(f.name, async () => {
+        if (f.error && f.data_only) {
+          // The header opens; the data is refused (7.4, 7.5)
+          const meld = await openMeld(await source(f.file));
+          try {
+            expect(meld.tables.size + meld.objects.size).toBeGreaterThan(0);
+            await expect(canonicalMeld(meld)).rejects.toThrow(ReconError);
+          } finally {
+            await meld.close();
+          }
+          return;
+        }
         if (f.error) {
           await expect(openMeld(await source(f.file))).rejects.toThrow(ReconError);
           return;

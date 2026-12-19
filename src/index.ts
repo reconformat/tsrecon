@@ -4,7 +4,14 @@
  *
  * @packageDocumentation
  */
-export { HttpError, ReconError, ReconFormatError, SourceChangedError } from './errors.js';
+export {
+  HttpError,
+  ReconError,
+  ReconFormatError,
+  SourceChangedError,
+  UnsupportedCodecError,
+  UnsupportedFilterError,
+} from './errors.js';
 export { detectFormat, IDENTIFIER_LENGTH, MELD_IDENTIFIER, WALL_IDENTIFIER } from './format.js';
 export type { ReconFormat } from './format.js';
 export { decode, MsgpackReader } from './msgpack.js';
@@ -44,6 +51,8 @@ export type {
   AliasOptions,
   DefinitionOptions,
   MeldCloseOptions,
+  MeldCompressionOptions,
+  MeldWriterOptions,
   Wall2MeldOptions,
   WallWriterOptions,
   WriterOptions,

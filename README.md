@@ -3,8 +3,7 @@
 TypeScript implementation of the [recon](https://github.com/reconformat/recon-spec) `wall` and
 `meld` formats for simulation results, for browsers and Node.
 
-Reads and writes both formats, compressed melds included (a bzip2 decoder loaded only when
-needed), from memory, a `Blob`/`File`, a URL (HTTP Range requests: only the columns asked for are
+Reads and writes both formats, compressed melds included, from memory, a `Blob`/`File`, a URL (HTTP Range requests: only the columns asked for are
 fetched) or a Node file. The [demo page](https://reconformat.github.io/tsrecon/) opens a file by URL
 or from disk, lists its variables and plots one; the
 [API reference](https://reconformat.github.io/tsrecon/api/) is beside it.
@@ -52,6 +51,22 @@ await meld.close();
 const blob = sink.blob(); // or sink.bytes()
 ```
 
+Compressed melds. Reading handles `comp: "gzip"` (with the platform's `DecompressionStream`, so
+nothing is bundled) and `comp: true`, bzip2 (a decoder of our own, loaded only when a bzip2 meld
+is first read), and the shuffle filter (`"f": "shuffle"`). A meld whose `comp` names any other
+codec opens, so its names and metadata can be read, but asking for its data throws
+`UnsupportedCodecError`; a variable with an unknown filter throws `UnsupportedFilterError`
+(CLARIFICATIONS.md 7.4-7.7). `meld.codec` says which codec a file uses. Writing compresses with
+gzip when asked, shuffling columns of doubles unless told not to:
+
+```ts
+const meld = new MeldWriter(sink, { compress: 'gzip' }); // shuffle: false to leave columns as they are
+await wall2meld(wall, sink, { compress: 'gzip' });
+```
+
+Compression runs in the background as columns are written; `await meld.flush()` now and then
+bounds the memory a writer of many large columns holds. bzip2 is read, never written.
+
 ```ts
 import { detectFormat } from '@reconformat/recon'; // any runtime
 import { detectFileFormat } from '@reconformat/recon/node'; // Node: adds file access
@@ -76,7 +91,7 @@ Canonical JSON, the form recon-spec's conformance fixtures use, comes from `toCa
 `stringifyCanonical`, and on the command line from `recon-dump`:
 
 ```
-npx -p @reconformat/recon recon-dump results.mld          # or a URL
+npx -p @reconformat/recon recon-dump results.mld          # or a URL; exits 1 if unreadable
 python ../recon-spec/tools/check.py node dist/cli/recon-dump.mjs   # in a checkout, after npm run build
 ```
 

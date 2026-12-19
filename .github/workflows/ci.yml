@@ -72,7 +72,7 @@ jobs:
         with:
           repository: reconformat/recon-spec
           # The fixtures copied into test/fixtures
-          ref: a37d51b2975ef7fea65d50eb21e1452d41427363
+          ref: 7e7793b22c7b5e291a713bf453982638bb70afcb
           path: recon-spec
       - uses: actions/setup-node@v7
         with:

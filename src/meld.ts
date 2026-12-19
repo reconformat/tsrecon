@@ -1,4 +1,5 @@
-import { ReconError, ReconFormatError } from './errors.js';
+import { ReconError, ReconFormatError, UnsupportedCodecError, UnsupportedFilterError } from './errors.js';
+import { gunzip, unshuffle } from './codec.js';
 import { IDENTIFIER_LENGTH, MELD_IDENTIFIER } from './format.js';
 import { decode, MsgpackReader, type ReconMap, type ReconValue } from './msgpack.js';
 import {
@@ -28,20 +29,31 @@ export interface MeldOptions extends UrlSourceOptions {
   /** Decoded columns kept for reuse, in bytes (roughly). Defaults to 64 MiB; 0 turns caching off. */
   cacheBytes?: number;
   /**
-   * Decompresses one block of a compressed meld (section 7). Defaults to the
-   * built-in bzip2 decoder, loaded only when a compressed meld is first read.
+   * Decompresses one block of a compressed meld (section 7), given the
+   * block and {@link MeldReader.codec}. Replaces the built-in codecs, which
+   * read `comp: "gzip"` with the platform's `DecompressionStream` and
+   * `comp: true` with the built-in bzip2 decoder (loaded only when a bzip2
+   * meld is first read), and refuse any other codec with
+   * {@link UnsupportedCodecError} (7.5).
    */
-  decompress?: (block: Uint8Array) => Uint8Array | Promise<Uint8Array>;
+  decompress?: (block: Uint8Array, codec: string) => Uint8Array | Promise<Uint8Array>;
   /** Told about problems that do not stop reading, such as an invalid transform (8.3). Defaults to `console.warn`. */
   onWarning?: (message: string) => void;
   /** Cancels opening. */
   signal?: AbortSignal;
 }
 
-/** Where a block is: absolute offset and length in bytes. */
+/** Where a block is: absolute offset and length in bytes, and its filter (7.7). */
 interface Block {
   readonly offset: number;
   readonly length: number;
+  readonly filter?: 'shuffle';
+}
+
+/** A header value that names a codec or filter, for messages: a string as is, anything else as JSON. */
+function describe(value: ReconValue): string {
+  if (typeof value === 'string') return value;
+  return JSON.stringify(value, (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v));
 }
 
 /** An offset or length: a non-negative integer, else undefined (6.4: missing data). */
@@ -61,7 +73,8 @@ function locate(entry: ReconMap): Block | undefined {
  * Decodes a column block: straight into a Float64Array while every value is a
  * number a double holds exactly, falling back to values at the first that is not.
  */
-function decodeColumn(bytes: Uint8Array): Column {
+function decodeColumn(bytes: Uint8Array, filter: 'shuffle' | undefined): Column {
+  if (filter === 'shuffle') return { numbers: unshuffle(bytes) };
   const reader = new MsgpackReader(bytes);
   const n = reader.readArrayHeader();
   if (n === undefined) throw new ReconFormatError('A column block is not a msgpack array (5.3.4)');
@@ -237,11 +250,27 @@ export class MeldTable {
   }
 
   private block(variable: string): Block {
-    const block = locate(this.entry(variable));
+    const entry = this.entry(variable);
+    const block = locate(entry);
     if (block === undefined) {
       throw new MissingDataError(`The data of ${this.name}.${variable} was never written (6.4)`);
     }
-    return block;
+    const f = own(entry, 'f');
+    if (f === undefined || f === null) return block;
+    // 7.7: filters only with a string comp, and only the ones known
+    if (typeof this.file.comp !== 'string') {
+      throw new UnsupportedFilterError(
+        describe(f),
+        `${this.name}.${variable} has the filter ${describe(f)}, which a file whose comp is not a string cannot have (7.7)`,
+      );
+    }
+    if (f !== 'shuffle') {
+      throw new UnsupportedFilterError(
+        describe(f),
+        `${this.name}.${variable} uses the filter ${describe(f)}, which this reader does not know (7.7)`,
+      );
+    }
+    return { ...block, filter: f };
   }
 
   private parsedTransform(variable: string): Transform | undefined {
@@ -305,8 +334,9 @@ export class MeldObject {
   }
 }
 
+/** A cached column's key: its block, and the filter it was decoded with. */
 function key(block: Block): string {
-  return `${String(block.offset)}:${String(block.length)}`;
+  return `${String(block.offset)}:${String(block.length)}${block.filter ? `:${block.filter}` : ''}`;
 }
 
 /**
@@ -319,8 +349,18 @@ export class MeldReader {
   readonly format = 'meld' as const;
   /** File metadata (`fmeta`). */
   readonly metadata: ReconMap;
-  /** Whether the data blocks are bzip2-compressed (`comp`, section 7). */
+  /** Whether the data blocks are compressed: `comp` is anything but absent, nil or false (section 7). */
   readonly compressed: boolean;
+  /**
+   * How the data blocks are compressed (section 7): `undefined` if they are
+   * not, `'bzip2'` for `comp: true`, else `comp` itself: `'gzip'`, or a codec
+   * this reader cannot decompress (another string, or a value that is not a
+   * string, shown as JSON), whose data is refused with
+   * {@link UnsupportedCodecError} (7.5). The header can be read either way.
+   */
+  readonly codec: string | undefined;
+  /** @internal `comp` as stored. */
+  readonly comp: ReconValue | undefined;
   /** The tables, in header order. */
   readonly tables: ReadonlyMap<string, MeldTable>;
   /** The objects, in header order. */
@@ -338,7 +378,10 @@ export class MeldReader {
     private readonly options: MeldOptions,
   ) {
     this.metadata = asMap(own(header, 'fmeta'));
-    this.compressed = own(header, 'comp') === true;
+    const comp = own(header, 'comp');
+    this.comp = comp;
+    this.compressed = comp !== undefined && comp !== null && comp !== false;
+    this.codec = !this.compressed ? undefined : comp === true ? 'bzip2' : describe(comp as ReconValue);
     this.dataStart = headerEnd;
     this.cache = new ColumnCache(options.cacheBytes ?? 64 * 1024 * 1024);
     const tables = new Map<string, MeldTable>();
@@ -403,14 +446,24 @@ export class MeldReader {
     }
   }
 
+  /** 7.4, 7.5: a codec the built-in decoders do not know is refused before anything is read. */
+  private checkCodec(): void {
+    if (!this.compressed || this.options.decompress) return;
+    if (this.comp === true || this.comp === 'gzip') return;
+    throw new UnsupportedCodecError(this.codec as string);
+  }
+
   private async unpackBlock(raw: Uint8Array): Promise<Uint8Array> {
-    if (!this.compressed) return raw;
-    const decompress = this.options.decompress ?? (await import('./bzip2.js')).bunzip2;
-    return decompress(raw);
+    if (this.codec === undefined) return raw;
+    if (this.options.decompress) return this.options.decompress(raw, this.codec);
+    if (this.comp === 'gzip') return gunzip(raw);
+    if (this.comp === true) return (await import('./bzip2.js')).bunzip2(raw);
+    throw new UnsupportedCodecError(this.codec);
   }
 
   /** @internal The decoded bytes of one block. */
   async blockBytes(block: Block, options?: ReadOptions): Promise<Uint8Array> {
+    this.checkCodec();
     this.check(block);
     return this.unpackBlock(await readExactly(this.source, block.offset, block.length, options));
   }
@@ -423,7 +476,7 @@ export class MeldReader {
     let pending = this.pending.get(k);
     if (!pending) {
       pending = this.blockBytes(block, options).then((bytes) => {
-        const column = decodeColumn(bytes);
+        const column = decodeColumn(bytes, block.filter);
         this.cache.set(k, column);
         return column;
       });
@@ -446,6 +499,7 @@ export class MeldReader {
       if (cached) out.set(k, cached);
       else wanted.set(k, block);
     }
+    if (wanted.size > 0) this.checkCodec();
     const sorted = [...wanted.values()].sort((a, b) => a.offset - b.offset);
     sorted.forEach((block) => {
       this.check(block);
@@ -467,13 +521,18 @@ export class MeldReader {
         }
         const end = Math.max(...run.map((b) => b.offset + b.length));
         const bytes = await readExactly(this.source, first.offset, end - first.offset, options);
-        for (const block of run) {
-          const start = block.offset - first.offset;
-          const raw = bytes.subarray(start, start + block.length);
-          const column = decodeColumn(await this.unpackBlock(raw));
+        // Decompression is asynchronous (gzip): every block of the run at once
+        const unpacked = await Promise.all(
+          run.map((block) => {
+            const start = block.offset - first.offset;
+            return this.unpackBlock(bytes.subarray(start, start + block.length));
+          }),
+        );
+        run.forEach((block, i) => {
+          const column = decodeColumn(unpacked[i] as Uint8Array, block.filter);
           this.cache.set(key(block), column);
           out.set(key(block), column);
-        }
+        });
       }),
     );
     return out;

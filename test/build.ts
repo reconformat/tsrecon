@@ -97,8 +97,8 @@ export function encode(value: Encodable): Uint8Array {
 
 /** A variable in {@link buildMeld}: its values, or the name of the signal it aliases. */
 export type VariableSpec =
-  | { values: Encodable[] | Uint8Array; t?: string; meta?: Record<string, Encodable> }
-  | { alias: string; t?: string; meta?: Record<string, Encodable> }
+  | { values: Encodable[] | Uint8Array; t?: string; f?: Encodable; meta?: Record<string, Encodable> }
+  | { alias: string; t?: string; f?: Encodable; meta?: Record<string, Encodable> }
   | { missing: true };
 
 /**
@@ -110,7 +110,8 @@ export function buildMeld(spec: {
   tables: Record<string, Record<string, VariableSpec>>;
   objects?: Record<string, Record<string, Encodable> | 'missing'>;
   fmeta?: Record<string, Encodable>;
-  comp?: boolean;
+  /** `comp`, written as given; false or undefined leave it out. */
+  comp?: Encodable;
   transformBlock?: (block: Uint8Array) => Uint8Array;
   padding?: number;
 }): Uint8Array<ArrayBuffer> {
@@ -122,7 +123,7 @@ export function buildMeld(spec: {
   };
   const PLACEHOLDER = new Raw(Uint8Array.of(0xa4, 0, 0, 0, 0));
   // First pass: block indices; offsets are filled in once the header size is known
-  type Loc = { i: Encodable; l: Encodable; block?: number };
+  type Loc = { i: Encodable; l: Encodable; block?: number; f?: Encodable };
   const tabs: Record<
     string,
     { vars: string[]; toff: Record<string, Loc & { t?: string }>; vmeta: Record<string, Encodable> }
@@ -143,6 +144,7 @@ export function buildMeld(spec: {
         toff[v] = { i: 0, l: 0, block: base.block };
       }
       if (s.t !== undefined) (toff[v] as { t?: string }).t = s.t;
+      if (s.f !== undefined) (toff[v] as Loc).f = s.f;
     }
     tabs[name] = { vars: Object.keys(vars), toff, vmeta };
   }
@@ -163,7 +165,14 @@ export function buildMeld(spec: {
           {
             vars: t.vars,
             toff: Object.fromEntries(
-              Object.entries(t.toff).map(([v, l]) => [v, l.t === undefined ? loc(l) : { ...loc(l), t: l.t }]),
+              Object.entries(t.toff).map(([v, l]) => [
+                v,
+                {
+                  ...loc(l),
+                  ...(l.t === undefined ? {} : { t: l.t }),
+                  ...(l.f === undefined ? {} : { f: l.f }),
+                },
+              ]),
             ),
             vmeta: t.vmeta,
           },
@@ -172,7 +181,7 @@ export function buildMeld(spec: {
       objs: Object.fromEntries(Object.entries(objs).map(([n, l]) => [n, loc(l)])),
     };
     if (spec.fmeta) h.fmeta = spec.fmeta;
-    if (spec.comp) h.comp = true;
+    if (spec.comp !== undefined && spec.comp !== false) h.comp = spec.comp;
     return encode(h);
   };
   const size = header([]).length;

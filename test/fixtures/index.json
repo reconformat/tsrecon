@@ -114,6 +114,29 @@
    "description": "comp true: every block is an independent bzip2 stream; aliases share a block."
   },
   {
+   "name": "meld-gzip",
+   "file": "meld-gzip/gzip.mld",
+   "expected": "meld-gzip/expected.json",
+   "truncated": false,
+   "covers": [
+    "7.1",
+    "7.6",
+    "5.3.3"
+   ],
+   "description": "comp \"gzip\": every block is an independent gzip member; aliases share a block."
+  },
+  {
+   "name": "meld-gzip-shuffle",
+   "file": "meld-gzip-shuffle/shuffle.mld",
+   "expected": "meld-gzip-shuffle/expected.json",
+   "truncated": false,
+   "covers": [
+    "7.7",
+    "5.3.3"
+   ],
+   "description": "comp \"gzip\" with the shuffle filter on float 64 and float 32 columns (one of 20 values, past a fixarray header), an alias of a shuffled signal, and an unfiltered integer column."
+  },
+  {
    "name": "meld-types",
    "file": "meld-types/types.mld",
    "expected": "meld-types/expected.json",
@@ -224,6 +247,17 @@
     "11.2"
    ],
    "description": "A future version identifier: readers must reject the file."
+  },
+  {
+   "name": "error-unknown-codec",
+   "file": "error-unknown-codec/unknown-codec.mld",
+   "error": true,
+   "data_only": true,
+   "covers": [
+    "7.4",
+    "7.5"
+   ],
+   "description": "comp names a codec no reader knows (\"lzma\"), its block uncompressed msgpack: readers must refuse the data, not read it as uncompressed. The header may be read."
   }
  ]
 }
