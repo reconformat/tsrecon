@@ -4,3 +4,4 @@
 *.bin binary
 # Fixtures are compared byte for byte: never convert line endings.
 test/fixtures/** -text
+*.bz2 binary
