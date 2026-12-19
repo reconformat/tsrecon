@@ -3,9 +3,9 @@
 TypeScript implementation of the [recon](https://github.com/reconformat/recon-spec) `wall` and
 `meld` formats for simulation results, for browsers and Node.
 
-> **Status: in development.** Only format detection exists so far. The plan: read a meld over
-> HTTP one column at a time with Range requests, read walls as they stream in, and write both on
-> Node.
+> **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
+> Range requests, Node files) and a msgpack decoder. Still to come: transforms, the meld and wall
+> readers, and writers.
 
 ```ts
 import { detectFormat } from '@reconformat/recon'; // any runtime
@@ -13,6 +13,18 @@ import { detectFileFormat } from '@reconformat/recon/node'; // Node: adds file a
 
 detectFormat(firstBytes); // 'wall' | 'meld' | undefined
 await detectFileFormat('results.mld'); // 'meld'
+```
+
+Files are read through a `RandomAccessSource`, which fetches only the byte ranges asked for:
+
+```ts
+import { fromBytes, fromUrl } from '@reconformat/recon';
+import { fromFile } from '@reconformat/recon/node';
+
+const remote = fromUrl('https://example.com/results.mld'); // HTTP Range requests
+const picked = fromBytes(fileInput.files[0]); // a Blob or File, read a slice at a time
+await using local = await fromFile('results.mld'); // Node
+const header = await remote.read(0, 18);
 ```
 
 The package is ESM with a CommonJS build, and ships its type declarations. The main entry uses no

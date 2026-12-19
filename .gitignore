@@ -3,5 +3,5 @@ dist/
 docs/
 coverage/
 *.tgz
-.vitest-attachments/
+.vitest/
 __screenshots__/
