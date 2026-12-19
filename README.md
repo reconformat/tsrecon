@@ -80,6 +80,11 @@ npx -p @reconformat/recon recon-dump results.mld          # or a URL
 python ../recon-spec/tools/check.py node dist/cli/recon-dump.mjs   # in a checkout, after npm run build
 ```
 
+`recon-write SCENARIO OUT` writes a scenario of recon-spec's read/write matrix (`matrix/README.md`)
+as a wall (`OUT` ending in `.wll`) or a meld, so the matrix can check that every implementation
+reads what tsrecon writes. It exits 3 for scenarios with float 32 columns, which tsrecon does not
+write.
+
 The package is ESM with a CommonJS build, and ships its type declarations. The main entry uses no
 Node APIs; `@reconformat/recon/node` re-exports it and adds file access. It needs Node 22 or later.
 

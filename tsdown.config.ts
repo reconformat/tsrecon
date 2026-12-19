@@ -14,9 +14,9 @@ export default defineConfig([
     clean: true,
   },
   {
-    // The recon-dump command: ESM only (top-level await), Node only, self-contained
+    // The recon-dump and recon-write commands: ESM only (top-level await), Node only, self-contained
     tsconfig: 'tsconfig.src.json',
-    entry: { 'recon-dump': 'src/bin.ts' },
+    entry: { 'recon-dump': 'src/bin.ts', 'recon-write': 'src/write-bin.ts' },
     outDir: 'dist/cli',
     format: ['esm'],
     platform: 'node',
