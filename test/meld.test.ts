@@ -293,12 +293,12 @@ describe('compressed melds (section 7)', () => {
     objects: { o: { a: 1 } },
   });
 
-  it('reads the header without a decompressor, but never undecoded data (7.4)', async () => {
+  it('uses bzip2 by default, refusing blocks that are not bzip2 rather than return them (7.4)', async () => {
     const meld = await openMeld(bytes);
     expect(meld.compressed).toBe(true);
     expect(meld.table('T').variables).toEqual(['x', 'x2']);
-    await expect(meld.table('T').data('x')).rejects.toThrow(/compressed/);
-    await expect(meld.object('o').fields()).rejects.toThrow(/compressed/);
+    await expect(meld.table('T').data('x')).rejects.toThrow(ReconFormatError);
+    await expect(meld.object('o').fields()).rejects.toThrow(/bzip2/);
   });
 
   it('decompresses each block with the given function', async () => {
