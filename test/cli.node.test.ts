@@ -84,6 +84,22 @@ describe('recon-dump', () => {
     expect(err).toMatch(/^recon-dump: /);
   });
 
+  it('exits 1 for a meld whose codec it cannot decompress, from a file or a URL (7.5)', async () => {
+    const file = 'error-unknown-codec/unknown-codec.mld';
+    for (const target of [fixture(file), base + file]) {
+      const { status, out, err } = await run(target);
+      expect([status, out]).toEqual([1, '']);
+      expect(err).toMatch(/^recon-dump: .*lzma.*7\.5/);
+    }
+  });
+
+  it('prints a gzip meld with shuffled columns', async () => {
+    const { status, out, err } = await run(fixture('meld-gzip-shuffle/shuffle.mld'));
+    expect([status, err]).toEqual([0, '']);
+    const expected = parseJson(await readFile(fixture('meld-gzip-shuffle/expected.json'), 'utf8'));
+    expect(compare(expected, parseJson(out))).toEqual([]);
+  });
+
   it('prints usage', async () => {
     expect((await run()).status).toBe(2);
     expect((await run('a', 'b')).err).toMatch(/^Usage/);

@@ -14,6 +14,8 @@ export interface Fixture {
   truncated?: boolean;
   corrupt?: boolean;
   error?: boolean;
+  /** With `error`: the header opens, the data is refused. */
+  data_only?: boolean;
 }
 
 export type Json = null | boolean | number | bigint | string | Json[] | { [key: string]: Json };

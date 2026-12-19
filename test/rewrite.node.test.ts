@@ -1,7 +1,8 @@
 /**
  * Every conformance fixture, read, written again by our writers, and read
  * back: the result must still match the fixture's expected JSON. Walls are
- * also converted with wall2meld. Plus the Node file sink.
+ * also converted with wall2meld. Melds are written uncompressed and gzipped,
+ * with and without the shuffle. Plus the Node file sink.
  */
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,6 +16,7 @@ import {
   openWall,
   wall2meld,
   WallWriter,
+  type MeldCompressionOptions,
   type MeldReader,
   type ReconMap,
   type Wall,
@@ -55,9 +57,15 @@ async function rewriteWall(wall: Wall): Promise<Uint8Array> {
   return sink.bytes();
 }
 
-async function rewriteMeld(meld: MeldReader): Promise<Uint8Array> {
+const compressions: MeldCompressionOptions[] = [
+  {},
+  { compress: 'gzip' },
+  { compress: 'gzip', shuffle: false },
+];
+
+async function rewriteMeld(meld: MeldReader, compression: MeldCompressionOptions): Promise<Uint8Array> {
   const sink = new MemorySink();
-  const m = new MeldWriter(sink, nonEmpty(meld.metadata));
+  const m = new MeldWriter(sink, { ...nonEmpty(meld.metadata), ...compression });
   // A meld does not record which variables are aliases: each is written as a signal, transformed
   const tables = [...meld.tables.values()].map((table) => {
     const t = m.addTable(table.name, nonEmpty(table.metadata));
@@ -87,14 +95,18 @@ describe('fixtures written again', () => {
         expect(again.truncated).toBe(false);
         expect(compare(expected, await canonicalWall(again))).toEqual([]);
         // wall2meld: the same content as a meld
-        const sink = new MemorySink();
-        await wall2meld(wall, sink);
-        const asMeld = (await canonicalMeld(await openMeld(sink.bytes()))) as Record<string, Json>;
-        expect(compare({ ...(expected as Record<string, Json>), format: 'meld' }, asMeld)).toEqual([]);
+        for (const compression of compressions) {
+          const sink = new MemorySink();
+          await wall2meld(wall, sink, compression);
+          const asMeld = (await canonicalMeld(await openMeld(sink.bytes()))) as Record<string, Json>;
+          expect(compare({ ...(expected as Record<string, Json>), format: 'meld' }, asMeld)).toEqual([]);
+        }
       } else {
         const meld = await openMeld(bytes, { onWarning: () => undefined });
-        const again = await openMeld(await rewriteMeld(meld));
-        expect(compare(expected, await canonicalMeld(again))).toEqual([]);
+        for (const compression of compressions) {
+          const again = await openMeld(await rewriteMeld(meld, compression));
+          expect(compare(expected, await canonicalMeld(again))).toEqual([]);
+        }
       }
     });
   }

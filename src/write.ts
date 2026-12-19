@@ -1,5 +1,7 @@
 /**
- * Writing wall and meld files (uncompressed: D6).
+ * Writing wall and meld files. Melds may be gzip-compressed, with the shuffle
+ * filter on columns of doubles (CLARIFICATIONS.md 7.6, 7.7; D12); walls are
+ * never compressed.
  *
  * Both writers work in two stages, as pyrecon's do: declare the tables, their
  * signals and aliases, and the objects; then {@link WallWriter.finalize} (or
@@ -9,6 +11,7 @@
  *
  * @module
  */
+import { gzip, shuffleFloat64 } from './codec.js';
 import { ReconError } from './errors.js';
 import { checkMetadata, MsgpackWriter, type WritableValue } from './encode.js';
 import { MELD_IDENTIFIER, WALL_IDENTIFIER } from './format.js';
@@ -28,6 +31,25 @@ export interface WriterOptions {
   /** File metadata (`fmeta`). */
   metadata?: ReconMap;
 }
+
+/** How {@link MeldWriter} stores its data blocks (section 7). */
+export interface MeldCompressionOptions {
+  /**
+   * `'gzip'` compresses every block as an independent gzip member (`comp:
+   * "gzip"`, 7.1), with the platform's `CompressionStream`. Defaults to
+   * `false`: uncompressed. bzip2 is read but never written.
+   */
+  compress?: 'gzip' | false;
+  /**
+   * Stores each column of doubles shuffled: its bytes regrouped by position
+   * within the values (`"f": "shuffle"`, 7.7), which compresses better.
+   * Defaults to true when compressing; only allowed then.
+   */
+  shuffle?: boolean;
+}
+
+/** Options for {@link MeldWriter}. */
+export interface MeldWriterOptions extends WriterOptions, MeldCompressionOptions {}
 
 /** Options for {@link WallWriter}. */
 export interface WallWriterOptions extends WriterOptions {
@@ -422,6 +444,8 @@ const PLACEHOLDER = Uint8Array.of(0xa8, 0x3f, 0x3f, 0x3f, 0x3f, 0x3f, 0x3f, 0x3f
 interface Location {
   offset: number;
   length: number;
+  /** Stored with the shuffle filter (7.7). */
+  shuffled?: boolean;
 }
 
 /** A table of a meld being written. */
@@ -460,17 +484,23 @@ export class MeldTableWriter extends TableDefinition {
         `${this.name}.${signal} has ${String(values.length)} values, the table's other signals ${String(this.rows)} (5.3.4)`,
       );
     }
-    const out = new MsgpackWriter(16 + values.length * 9);
-    if (ArrayBuffer.isView(values)) out.float64Array(values);
-    else if (values.every((x) => typeof x === 'number')) out.float64Array(values as readonly number[]);
-    else {
-      out.arrayHeader(values.length);
-      for (const x of values as readonly WritableValue[]) {
-        out.value(x);
+    const doubles = ArrayBuffer.isView(values) || values.every((x) => typeof x === 'number');
+    let location: Location;
+    if (doubles && this.file.shuffle) {
+      location = this.file.block(shuffleFloat64(values as ArrayLike<number>), true);
+    } else {
+      const out = new MsgpackWriter(16 + values.length * 9);
+      if (doubles) out.float64Array(values as ArrayLike<number>);
+      else {
+        out.arrayHeader(values.length);
+        for (const x of values as readonly WritableValue[]) {
+          out.value(x);
+        }
       }
+      location = this.file.block(out.bytes());
     }
     this.rows = values.length;
-    this.written.set(signal, this.file.block(out.bytes()));
+    this.written.set(signal, location);
   }
 
   /** @internal Where a variable's data is: an alias's is its signal's (5.3.3). */
@@ -535,12 +565,35 @@ export interface MeldCloseOptions {
  * ```
  */
 export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter> {
+  /** How the data blocks are compressed: `'gzip'`, or `false` for not at all. */
+  readonly compress: 'gzip' | false;
+  /** Whether columns of doubles are stored shuffled (7.7). */
+  readonly shuffle: boolean;
   private headerLength = 0;
   private end = 0;
+  /** Compressed blocks are placed in the order they were written, as each is ready. */
+  private placing: Promise<void> = Promise.resolve();
+  private failure: { error: unknown } | undefined;
 
-  constructor(sink: ByteSink, options: WriterOptions = {}) {
+  constructor(sink: ByteSink, options: MeldWriterOptions = {}) {
     super(sink, options);
     if (!sink.positional) throw new ReconError('A meld writer needs a sink that can rewrite its header');
+    // Checked for JavaScript callers
+    const compress: unknown = options.compress ?? false;
+    if (compress !== false && compress !== 'gzip') {
+      throw new ReconError(`Cannot compress with ${JSON.stringify(compress)}: only 'gzip' is written`);
+    }
+    if (options.shuffle === true && compress === false) {
+      throw new ReconError('The shuffle filter needs compression (7.7)');
+    }
+    this.compress = compress;
+    this.shuffle = compress !== false && options.shuffle !== false;
+  }
+
+  /** @internal */
+  override checkWriting(): void {
+    super.checkWriting();
+    if (this.failure) throw this.failure.error;
   }
 
   /** Declares a table. */
@@ -562,7 +615,7 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
   /** Ends the declarations and writes the header, with placeholders. */
   finalize(): void {
     this.checkDefining();
-    const header = this.header();
+    const header = this.header(true);
     this.headerLength = header.length;
     const bytes = lead(MELD_IDENTIFIER, header);
     this.queue.write(bytes, 0);
@@ -570,17 +623,45 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
     this.state = 'writing';
   }
 
-  /** @internal Queues a data block at the end of the file. */
-  block(bytes: Uint8Array): Location {
-    const location = { offset: this.end, length: bytes.length };
-    this.queue.write(bytes.slice(), this.end);
-    this.end += bytes.length;
+  /**
+   * @internal Queues a data block at the end of the file. A compressed block's
+   * location is filled in once it is compressed; blocks keep their order.
+   */
+  block(bytes: Uint8Array, shuffled = false): Location {
+    const location: Location = shuffled ? { offset: -1, length: -1, shuffled } : { offset: -1, length: -1 };
+    if (this.compress === false) {
+      location.offset = this.end;
+      location.length = bytes.length;
+      this.queue.write(bytes.slice(), this.end);
+      this.end += bytes.length;
+      return location;
+    }
+    // Compression starts now; placing waits for the blocks before it
+    const compressed = gzip(bytes.slice());
+    this.placing = this.placing.then(async () => {
+      try {
+        const c = await compressed;
+        if (this.failure) return;
+        location.offset = this.end;
+        location.length = c.length;
+        this.queue.write(c, this.end);
+        this.end += c.length;
+      } catch (error) {
+        this.failure ??= { error };
+      }
+    });
     return location;
   }
 
-  /** Waits for every block written so far to reach the sink. */
+  /**
+   * Waits for every block written so far to be compressed and reach the sink.
+   * Compression runs in the background, so a writer of many large columns
+   * may await this now and then to bound the memory they hold.
+   */
   async flush(): Promise<void> {
     this.checkWriting();
+    await this.placing;
+    if (this.failure) throw this.failure.error;
     await this.queue.drain();
   }
 
@@ -597,15 +678,28 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
     if (this.state === 'defining') this.finalize();
     const missing = this.missing();
     this.state = 'closed';
+    await this.placing;
+    if (this.failure) {
+      await this.queue.close();
+      throw this.failure.error;
+    }
     if (missing.length > 0 && options.allowMissing !== true) {
       await this.queue.close();
       throw new ReconError(
         `Never written: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''}`,
       );
     }
-    const header = this.header();
-    // 9-byte placeholders and 9-byte uint 64s: the rewritten header has the same length (6.2)
-    if (header.length !== this.headerLength) throw new ReconError('internal: the header changed size');
+    const header = this.header(false);
+    // 9-byte placeholders and 9-byte uint 64s: the rewritten header has the same length (6.2),
+    // or is shorter by the filters reserved for columns that turned out not to be doubles:
+    // then the length field changes and zeros pad the header to the data (6.2, 6.3)
+    if (header.length > this.headerLength) throw new ReconError('internal: the header grew');
+    if (header.length < this.headerLength) {
+      const length = new Uint8Array(4);
+      new DataView(length.buffer).setUint32(0, header.length);
+      this.queue.write(length, 14);
+      this.queue.write(new Uint8Array(this.headerLength - header.length), 18 + header.length);
+    }
     this.queue.write(header, 18);
     await this.queue.close();
   }
@@ -624,14 +718,15 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
     return out;
   }
 
-  private header(): Uint8Array {
+  /** The header; `reserve` makes room for a filter on every variable that may get one. */
+  private header(reserve: boolean): Uint8Array {
     const out = new MsgpackWriter();
     const where = (location: Location | undefined) => {
       out.string('i');
-      if (location) out.uint64(location.offset);
+      if (location && location.offset >= 0) out.uint64(location.offset);
       else out.raw(PLACEHOLDER);
       out.string('l');
-      if (location) out.uint64(location.length);
+      if (location && location.offset >= 0) out.uint64(location.length);
       else out.raw(PLACEHOLDER);
     };
     // fmeta, tmeta, vmeta and comp are always written: older readers require them (Appendix A)
@@ -651,11 +746,18 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
       out.mapHeader(all.length);
       for (const v of all) {
         out.string(v.name);
-        out.mapHeader(v.transform === undefined ? 2 : 3);
-        where(t.location(v));
+        const location = t.location(v);
+        // An alias carries its signal's filter (7.7)
+        const filtered = reserve ? this.shuffle : location?.shuffled === true;
+        out.mapHeader(2 + (v.transform === undefined ? 0 : 1) + (filtered ? 1 : 0));
+        where(location);
         if (v.transform !== undefined) {
           out.string('t');
           out.string(v.transform);
+        }
+        if (filtered) {
+          out.string('f');
+          out.string('shuffle');
         }
       }
       out.string('tmeta');
@@ -673,7 +775,8 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
       out.map(o.metadata);
     }
     out.string('comp');
-    out.byte(0xc2);
+    if (this.compress === 'gzip') out.string('gzip');
+    else out.byte(0xc2);
     return out.bytes().slice();
   }
 }
@@ -681,7 +784,7 @@ export class MeldWriter extends FileDefinition<MeldTableWriter, MeldObjectWriter
 // ---------------------------------------------------------------- wall2meld
 
 /** Options for {@link wall2meld}. */
-export interface Wall2MeldOptions {
+export interface Wall2MeldOptions extends MeldCompressionOptions {
   /** Told about aliases left out because they cannot be stored as they are. Defaults to `console.warn`. */
   onWarning?: (message: string) => void;
 }
@@ -694,7 +797,11 @@ export interface Wall2MeldOptions {
  */
 export async function wall2meld(wall: Wall, sink: ByteSink, options: Wall2MeldOptions = {}): Promise<void> {
   const warn = options.onWarning ?? console.warn;
-  const meld = new MeldWriter(sink, { metadata: wall.metadata });
+  const meld = new MeldWriter(sink, {
+    metadata: wall.metadata,
+    ...(options.compress === undefined ? {} : { compress: options.compress }),
+    ...(options.shuffle === undefined ? {} : { shuffle: options.shuffle }),
+  });
   const nonEmpty = (m: ReconMap) => (Object.keys(m).length > 0 ? { metadata: m } : {});
   for (const table of wall.tables.values()) {
     const t = meld.addTable(table.name, nonEmpty(table.metadata));

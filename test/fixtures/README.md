@@ -12,6 +12,7 @@ Sample `wall` and `meld` files with the content a conforming v01 reader must ret
 | `truncated` | `true` if a reader should report that the file ends in an incomplete entry ([CLARIFICATIONS.md](../CLARIFICATIONS.md) section 9). It is not part of the canonical JSON. |
 | `corrupt` | `true` if a reader may either produce `expected` or report the file as corrupt (9.2). |
 | `error` | `true` if a reader must reject the file. |
+| `data_only` | With `error`: the reader must refuse the file's data, but may read its header (names and metadata). A dump of the whole file fails either way. |
 | `covers` | Sections of CLARIFICATIONS.md the fixture exercises. |
 | `description` | What the fixture contains. |
 
