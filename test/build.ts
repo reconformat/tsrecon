@@ -192,3 +192,31 @@ export function buildMeld(spec: {
   });
   return out;
 }
+
+/** Builds a wall file from its header and entries (each `{name: value}`), with optional raw bytes after. */
+export function buildWall(
+  header: Record<string, Encodable>,
+  entries: Record<string, Encodable>[],
+  tail: Uint8Array = new Uint8Array(0),
+): Uint8Array<ArrayBuffer> {
+  const parts: Uint8Array[] = [];
+  const h = encode(header);
+  const lead = new Uint8Array(18);
+  lead.set(new TextEncoder().encode('recon:wall:v01'));
+  new DataView(lead.buffer).setUint32(14, h.length);
+  parts.push(lead, h);
+  for (const e of entries) {
+    const bytes = encode(e);
+    const n = new Uint8Array(4);
+    new DataView(n.buffer).setUint32(0, bytes.length);
+    parts.push(n, bytes);
+  }
+  parts.push(tail);
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}

@@ -3,7 +3,7 @@
  * comparison of recon-spec's tools/compare.py, shared by the Node and browser
  * conformance tests.
  */
-import type { MeldReader, ReconValue } from '../src/index.js';
+import type { MeldReader, ReconValue, Wall } from '../src/index.js';
 
 /** One entry of test/fixtures/index.json. */
 export interface Fixture {
@@ -63,6 +63,27 @@ export async function canonicalMeld(meld: MeldReader): Promise<Json> {
     objects[name] = { metadata: toJson(object.metadata), fields: toJson(await object.fields()) };
   }
   return { format: 'meld', metadata: toJson(meld.metadata), tables, objects };
+}
+
+/** A wall file as canonical JSON. */
+export function canonicalWall(wall: Wall): Json {
+  const tables: Record<string, Json> = {};
+  for (const [name, table] of wall.tables) {
+    const variables: Record<string, Json> = {};
+    const columns = table.columns(table.variables);
+    for (const v of table.variables) {
+      variables[v] = {
+        metadata: toJson(table.variableMetadata(v)),
+        values: toJson(columns.get(v) ?? []),
+      };
+    }
+    tables[name] = { metadata: toJson(table.metadata), variables };
+  }
+  const objects: Record<string, Json> = {};
+  for (const [name, object] of wall.objects) {
+    objects[name] = { metadata: toJson(object.metadata), fields: toJson(object.fields()) };
+  }
+  return { format: 'wall', metadata: toJson(wall.metadata), tables, objects };
 }
 
 const show = (x: Json): string =>

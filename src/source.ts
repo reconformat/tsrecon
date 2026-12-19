@@ -58,7 +58,8 @@ export async function readExactly(
 /** Data a source can be made from in any runtime. */
 export type BytesLike = ArrayBuffer | ArrayBufferView | Blob;
 
-function asUint8Array(data: ArrayBuffer | ArrayBufferView): Uint8Array {
+/** @internal A byte view of an ArrayBuffer or any view of one. */
+export function asUint8Array(data: ArrayBuffer | ArrayBufferView): Uint8Array {
   return data instanceof ArrayBuffer
     ? new Uint8Array(data)
     : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
@@ -115,4 +116,14 @@ class BlobSource implements RandomAccessSource {
 export function fromBytes(data: BytesLike): RandomAccessSource {
   if (typeof Blob !== 'undefined' && data instanceof Blob) return new BlobSource(data);
   return new BytesSource(asUint8Array(data as ArrayBuffer | ArrayBufferView));
+}
+
+/** @internal Whether a value is a {@link RandomAccessSource}. */
+export function isSource(input: unknown): input is RandomAccessSource {
+  return (
+    typeof input === 'object' &&
+    input !== null &&
+    typeof (input as RandomAccessSource).read === 'function' &&
+    typeof (input as RandomAccessSource).size === 'function'
+  );
 }

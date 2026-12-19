@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader and T5 bzip2 done; T6 wall reader next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2 and T6 wall reader done; T7 writers next).
 
 ## Commands
 
@@ -36,8 +36,9 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   they serve. `test/fixtures/` is a verbatim copy of `../recon-spec/fixtures` (recon-spec a37d51b;
   refresh with `cp -r ../recon-spec/fixtures/. test/fixtures/`); prettier must not touch it
   (`.prettierignore`). `meld-conformance.ts` runs the meld fixtures from files on Node and over
-  HTTP Range in Chromium, comparing canonical JSON as `tools/compare.py` does (`canonical.ts`).
-  `build.ts` is a test msgpack encoder and meld builder.
+  HTTP Range in Chromium, and `wall-conformance.ts` the wall fixtures from bytes on Node and one
+  streamed GET each in Chromium (checking `truncated` against index.json), both comparing canonical JSON as `tools/compare.py` does (`canonical.ts`).
+  `build.ts` is a test msgpack encoder with meld and wall builders.
 - Build: tsdown (the maintained successor of tsup), `platform: 'neutral'`, ESM `.js` + CJS
   `.cjs` + `.d.ts`/`.d.cts`; `exports` in package.json names each with its own types.
 - TypeScript is pinned to 6.0: typedoc 0.28 and typescript-eslint 8 do not support TypeScript 7
@@ -88,6 +89,21 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   the end fails in `readExactly` (no size request). Compressed blocks go through `options.decompress`,
   by default `bzip2.ts` loaded with a dynamic `import()` (its own ~9 KB chunk in dist). Reading all 5901
   variables of fullRobot.mld takes about 55 ms on Node.
+- `column.ts` (internal): what both readers share: `asMap`/`own` header helpers, `present`
+  (transform + the caller's own copy; Float64Array or values) and `toNumbers`.
+- `wall.ts`: `WallParser` takes bytes as they arrive (`push`, then `finish`) and builds a column
+  per `sigs` position (Float64Array while every value is a double, then values). `parser.wall`
+  exists once the header has arrived and grows with each complete entry, so a growing file can be
+  followed. Entries are decoded whole before any row is added (9.3); several keys in one entry are
+  read in turn, undeclared names skipped (5.1.4). An entry that decodes wrongly (bad msgpack, a row
+  of the wrong length, a field entry that is not a map) stops reading there: `corrupt` and
+  `truncated` (9.2). Leftover bytes at `finish` set `truncated` (9.1); both are reported through
+  `onWarning`, never thrown. `openWall(input)` reads bytes, Blob, `ReadableStream`, a URL (one
+  plain streamed GET, no Range) or a source (sequential `chunkSize` reads). `WallTable` matches
+  `MeldTable` but synchronously (`await` works on both): `signals`, `aliases`, `aliasOf`,
+  `rowCount`, `data`/`numbers`/`columns`; aliases of non-signals are unavailable (5.2.1).
+  `WallObject.fields()` is a structuredClone of the fields applied so far (5.1.5). About 115 MB/s
+  on Node (20 000 rows × 100 doubles).
 - `bzip2.ts`: `bunzip2`, our own decoder written from the format (not a port; D6 said port a small
   MIT bunzip). Multi-stream; checks block and stream CRCs and bounds every count, so damage throws
   `ReconFormatError`; randomised blocks (bzip2 ≤ 0.9.0) are refused. 13-32 MB/s on Node, about

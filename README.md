@@ -5,7 +5,7 @@ TypeScript implementation of the [recon](https://github.com/reconformat/recon-sp
 
 > **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
 > Range requests, Node files), msgpack, transforms and the meld reader, compressed melds included
-> (a bzip2 decoder loaded only when needed). Still to come: the wall reader and the writers.
+> (a bzip2 decoder loaded only when needed), and the wall reader. Still to come: the writers.
 
 ```ts
 import { openMeld } from '@reconformat/recon';
@@ -14,6 +14,14 @@ const meld = await openMeld('https://example.com/results.mld'); // one request f
 const table = meld.tableOf('body.v');
 const v = await table?.data('body.v'); // one Range request: a Float64Array, transformed
 const [t, x] = (await table?.columns(['time', 'body.x']))?.values() ?? []; // neighbours in one request
+```
+
+```ts
+import { openWall } from '@reconformat/recon';
+
+const wall = await openWall('https://example.com/run.wll'); // one streamed GET
+const x = wall.table('run').data('body.x'); // a Float64Array: wall data is in memory
+if (wall.truncated) console.log('the writer was still running, or was interrupted');
 ```
 
 ```ts
