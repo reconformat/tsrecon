@@ -48,3 +48,5 @@ export type {
   WallWriterOptions,
   WriterOptions,
 } from './write.js';
+export { stringifyCanonical, toCanonical } from './dump.js';
+export type { CanonicalValue } from './dump.js';

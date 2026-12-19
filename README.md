@@ -3,10 +3,11 @@
 TypeScript implementation of the [recon](https://github.com/reconformat/recon-spec) `wall` and
 `meld` formats for simulation results, for browsers and Node.
 
-> **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
-> Range requests, Node files), msgpack, transforms and the meld reader, compressed melds included
-> (a bzip2 decoder loaded only when needed), the wall reader, and writers for both formats. Still
-> to come: the release.
+Reads and writes both formats, compressed melds included (a bzip2 decoder loaded only when
+needed), from memory, a `Blob`/`File`, a URL (HTTP Range requests: only the columns asked for are
+fetched) or a Node file. The [demo page](https://reconformat.github.io/tsrecon/) opens a file by URL
+or from disk, lists its variables and plots one; the
+[API reference](https://reconformat.github.io/tsrecon/api/) is beside it.
 
 ```ts
 import { openMeld } from '@reconformat/recon';
@@ -71,6 +72,14 @@ await using local = await fromFile('results.mld'); // Node
 const header = await remote.read(0, 18);
 ```
 
+Canonical JSON, the form recon-spec's conformance fixtures use, comes from `toCanonical` and
+`stringifyCanonical`, and on the command line from `recon-dump`:
+
+```
+npx -p @reconformat/recon recon-dump results.mld          # or a URL
+python ../recon-spec/tools/check.py node dist/cli/recon-dump.mjs   # in a checkout, after npm run build
+```
+
 The package is ESM with a CommonJS build, and ships its type declarations. The main entry uses no
 Node APIs; `@reconformat/recon/node` re-exports it and adds file access. It needs Node 22 or later.
 
@@ -89,6 +98,13 @@ npm run check                     # type-check, lint, build, then test on Node a
 | `npm run build`        | ESM + CJS + declarations into `dist/` (tsdown), checked by publint and attw |
 | `npm run lint`         | eslint and prettier                                                         |
 | `npm run docs`         | API reference into `docs/` (typedoc)                                        |
+| `npm run demo`         | The demo page on a Vite dev server, with the fixtures as samples            |
+| `npm run demo:build`   | The demo page into `demo/dist/` for GitHub Pages                            |
+
+Releasing: set the version in package.json, commit, and push a tag `v<version>`.
+`.github/workflows/release.yml` checks the package, publishes it to npm with provenance (a
+pre-release version goes to the `next` tag) and deploys the demo and API reference to GitHub
+Pages. Its header lists the one-time npm and Pages setup.
 
 ## Licence
 

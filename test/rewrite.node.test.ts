@@ -85,7 +85,7 @@ describe('fixtures written again', () => {
         const wall = await openWall(bytes, { onWarning: () => undefined });
         const again = await openWall(await rewriteWall(wall));
         expect(again.truncated).toBe(false);
-        expect(compare(expected, canonicalWall(again))).toEqual([]);
+        expect(compare(expected, await canonicalWall(again))).toEqual([]);
         // wall2meld: the same content as a meld
         const sink = new MemorySink();
         await wall2meld(wall, sink);
