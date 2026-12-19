@@ -27,3 +27,24 @@ export { MeldObject, MeldReader, MeldTable, MissingDataError, openMeld } from '.
 export type { DataOptions, MeldInput, MeldOptions } from './meld.js';
 export { openWall, Wall, WallObject, WallParser, WallTable } from './wall.js';
 export type { WallInput, WallOptions, WallParserOptions } from './wall.js';
+export { encode } from './encode.js';
+export type { WritableValue } from './encode.js';
+export { MemorySink, toWritableStream } from './sink.js';
+export type { ByteSink } from './sink.js';
+export {
+  MeldObjectWriter,
+  MeldTableWriter,
+  MeldWriter,
+  wall2meld,
+  WallObjectWriter,
+  WallTableWriter,
+  WallWriter,
+} from './write.js';
+export type {
+  AliasOptions,
+  DefinitionOptions,
+  MeldCloseOptions,
+  Wall2MeldOptions,
+  WallWriterOptions,
+  WriterOptions,
+} from './write.js';

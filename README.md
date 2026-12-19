@@ -5,7 +5,8 @@ TypeScript implementation of the [recon](https://github.com/reconformat/recon-sp
 
 > **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
 > Range requests, Node files), msgpack, transforms and the meld reader, compressed melds included
-> (a bzip2 decoder loaded only when needed), and the wall reader. Still to come: the writers.
+> (a bzip2 decoder loaded only when needed), the wall reader, and writers for both formats. Still
+> to come: the release.
 
 ```ts
 import { openMeld } from '@reconformat/recon';
@@ -22,6 +23,32 @@ import { openWall } from '@reconformat/recon';
 const wall = await openWall('https://example.com/run.wll'); // one streamed GET
 const x = wall.table('run').data('body.x'); // a Float64Array: wall data is in memory
 if (wall.truncated) console.log('the writer was still running, or was interrupted');
+```
+
+Writing: declare, `finalize()`, then data. A JavaScript `number` is written as a double; use a
+`bigint` for an integer.
+
+```ts
+import { MemorySink, MeldWriter, WallWriter } from '@reconformat/recon';
+import { fileSink } from '@reconformat/recon/node';
+
+const wall = new WallWriter(await fileSink('run.wll'));
+const run = wall
+  .addTable('run')
+  .addSignal('time')
+  .addSignal('x')
+  .addAlias('neg_x', 'x', { transform: 'inv' });
+wall.finalize();
+run.addRow([0, 1.5]); // readable as soon as it is flushed
+await wall.close();
+
+const sink = new MemorySink();
+const meld = new MeldWriter(sink);
+const t = meld.addTable('run').addSignal('time');
+meld.finalize();
+t.write('time', Float64Array.of(0, 0.1, 0.2));
+await meld.close();
+const blob = sink.blob(); // or sink.bytes()
 ```
 
 ```ts

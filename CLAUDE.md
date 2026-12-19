@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2 and T6 wall reader done; T7 writers next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2, T6 wall reader and T7 writers done; T8 release next).
 
 ## Commands
 
@@ -38,7 +38,9 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   (`.prettierignore`). `meld-conformance.ts` runs the meld fixtures from files on Node and over
   HTTP Range in Chromium, and `wall-conformance.ts` the wall fixtures from bytes on Node and one
   streamed GET each in Chromium (checking `truncated` against index.json), both comparing canonical JSON as `tools/compare.py` does (`canonical.ts`).
-  `build.ts` is a test msgpack encoder with meld and wall builders.
+  `build.ts` is a test msgpack encoder with meld and wall builders (it can write
+  what the real writers refuse). `rewrite.node.test.ts` writes every fixture again with the
+  writers (and walls through `wall2meld`) and compares the result with expected.json.
 - Build: tsdown (the maintained successor of tsup), `platform: 'neutral'`, ESM `.js` + CJS
   `.cjs` + `.d.ts`/`.d.cts`; `exports` in package.json names each with its own types.
 - TypeScript is pinned to 6.0: typedoc 0.28 and typescript-eslint 8 do not support TypeScript 7
@@ -104,6 +106,26 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   `rowCount`, `data`/`numbers`/`columns`; aliases of non-signals are unavailable (5.2.1).
   `WallObject.fields()` is a structuredClone of the fields applied so far (5.1.5). About 115 MB/s
   on Node (20 000 rows × 100 doubles).
+- `encode.ts`: `MsgpackWriter` and `encode`. A JS `number` is a double, so it is always float 64
+  (even 1): a column of doubles stays doubles in every language. Integers come from `bigint`
+  (smallest int format). Strings use the shortest str format (str 8 too), `Uint8Array` is bin,
+  numeric typed arrays are arrays of doubles, plain objects are maps; undefined, class instances,
+  `Map`s and >64-bit integers are refused.
+- `sink.ts`: `ByteSink` (`write(bytes, position)`, `positional`, `close`); `MemorySink`
+  (`bytes()`, `blob()`); `toWritableStream` (append only: walls); `SinkQueue` serialises writes
+  and keeps the first failure, thrown at the next call. Node's `fileSink(path)` is in node.ts.
+- `write.ts`: `WallWriter` and `MeldWriter`, pyrecon's two stages: declare (`addTable`,
+  `addSignal`, `addAlias(name, of, {transform})`, `addObject`, metadata everywhere), `finalize()`,
+  then data. Declarations enforce 4.1/4.2 namespaces, aliases of signals only (5.2.1), valid
+  transforms (8.1; an empty one is omitted). Wall: `addRow(array | {signal: value})`,
+  `addFields`; entries buffer up to `flushBytes` (64 KiB), a refused row leaves nothing behind.
+  Meld: `write(signal, values)` once per signal (same length across a table, 5.3.4), aliases share
+  their signal's block with `t` (5.3.3); the header is written at finalize with 9-byte
+  non-integer placeholders (`fixstr "????????"`) and rewritten at close with uint 64s of the same
+  size, so no padding and no 4 GiB limit, and an interrupted file reads as missing data (6.4).
+  `close()` refuses if anything was never written, unless `allowMissing`. Both always write
+  `fmeta`/`tmeta`/`vmeta` (and meld `comp: false`) for older readers. `wall2meld(wall, sink)`
+  leaves out (and reports) aliases it cannot store. Writes ~170 MB/s (wall) and ~300 MB/s (meld).
 - `bzip2.ts`: `bunzip2`, our own decoder written from the format (not a port; D6 said port a small
   MIT bunzip). Multi-stream; checks block and stream CRCs and bounds every count, so damage throws
   `ReconFormatError`; randomised blocks (bzip2 ≤ 0.9.0) are refused. 13-32 MB/s on Node, about
