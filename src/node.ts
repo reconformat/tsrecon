@@ -5,6 +5,7 @@
  */
 import { open, type FileHandle } from 'node:fs/promises';
 import { detectFormat, IDENTIFIER_LENGTH, type ReconFormat } from './format.js';
+import type { ByteSink } from './sink.js';
 import { checkRange, type RandomAccessSource, type ReadOptions } from './source.js';
 
 export * from './index.js';
@@ -63,4 +64,28 @@ export async function detectFileFormat(path: string | URL): Promise<ReconFormat 
   } finally {
     await file.close();
   }
+}
+
+/**
+ * A sink writing to a file on disk, created or emptied first. It writes at
+ * any position, so it serves both writers; closing the writer closes it.
+ */
+export async function fileSink(path: string | URL): Promise<ByteSink> {
+  const file = await open(path, 'w');
+  let closed = false;
+  return {
+    positional: true,
+    async write(bytes: Uint8Array, position: number): Promise<void> {
+      let done = 0;
+      while (done < bytes.length) {
+        const { bytesWritten } = await file.write(bytes, done, bytes.length - done, position + done);
+        done += bytesWritten;
+      }
+    },
+    async close(): Promise<void> {
+      if (closed) return;
+      closed = true;
+      await file.close();
+    },
+  };
 }
