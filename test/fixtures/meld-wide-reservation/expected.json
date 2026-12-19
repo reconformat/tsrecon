@@ -1,0 +1,43 @@
+{
+ "format": "meld",
+ "metadata": {
+  "source": "recon-spec"
+ },
+ "objects": {
+  "info": {
+   "fields": {
+    "rows": 3
+   },
+   "metadata": {
+    "kind": "summary"
+   }
+  }
+ },
+ "tables": {
+  "T": {
+   "metadata": {
+    "model": "M"
+   },
+   "variables": {
+    "time": {
+     "metadata": {
+      "units": "s"
+     },
+     "values": [
+      0.0,
+      1.0,
+      2.0
+     ]
+    },
+    "x": {
+     "metadata": {},
+     "values": [
+      5.0,
+      6.0,
+      7.0
+     ]
+    }
+   }
+  }
+ }
+}

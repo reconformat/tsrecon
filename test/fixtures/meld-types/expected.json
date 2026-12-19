@@ -1,0 +1,198 @@
+{
+ "format": "meld",
+ "metadata": {},
+ "objects": {},
+ "tables": {
+  "T": {
+   "metadata": {},
+   "variables": {
+    "arr": {
+     "metadata": {},
+     "values": [
+      [
+       1,
+       2
+      ],
+      [],
+      [
+       [
+        1
+       ],
+       [
+        2,
+        [
+         3
+        ]
+       ]
+      ],
+      [
+       "a"
+      ],
+      [
+       null
+      ],
+      [
+       true,
+       1.5
+      ],
+      [
+       {
+        "k": 1
+       }
+      ]
+     ]
+    },
+    "b": {
+     "metadata": {},
+     "values": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true
+     ]
+    },
+    "b_inv": {
+     "metadata": {},
+     "values": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ]
+    },
+    "i": {
+     "metadata": {},
+     "values": [
+      0,
+      -1,
+      127,
+      128,
+      -32769,
+      9223372036854775807,
+      -9223372036854775808
+     ]
+    },
+    "m": {
+     "metadata": {},
+     "values": [
+      {
+       "a": 1
+      },
+      {},
+      {
+       "nested": {
+        "k": [
+         1,
+         "two",
+         null
+        ]
+       }
+      },
+      {
+       "x": true
+      },
+      {
+       "f": 0.5
+      },
+      {
+       "s": "t"
+      },
+      {
+       "": 0
+      }
+     ]
+    },
+    "mixed": {
+     "metadata": {},
+     "values": [
+      0.10000000149011612,
+      0.1,
+      1.5,
+      2.25,
+      -3.299999952316284,
+      -3.3,
+      0.0
+     ]
+    },
+    "nil": {
+     "metadata": {},
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "s": {
+     "metadata": {},
+     "values": [
+      "",
+      "a",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "ünïcødé ✓"
+     ]
+    },
+    "small": {
+     "metadata": {},
+     "values": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "small_aff": {
+     "metadata": {},
+     "values": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5
+     ]
+    },
+    "small_inv": {
+     "metadata": {},
+     "values": [
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -7
+     ]
+    },
+    "u": {
+     "metadata": {},
+     "values": [
+      18446744073709551615,
+      4294967296,
+      255,
+      256,
+      65535,
+      65536,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

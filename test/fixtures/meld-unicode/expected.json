@@ -1,0 +1,44 @@
+{
+ "format": "meld",
+ "metadata": {
+  "modèle": "Müller"
+ },
+ "objects": {
+  "Ωbject": {
+   "fields": {
+    "clé": "valeur"
+   },
+   "metadata": {}
+  }
+ },
+ "tables": {
+  "結果": {
+   "metadata": {},
+   "variables": {
+    "température": {
+     "metadata": {
+      "unité": "K"
+     },
+     "values": [
+      300.0,
+      301.5
+     ]
+    },
+    "時間": {
+     "metadata": {},
+     "values": [
+      0.0,
+      1.0
+     ]
+    },
+    "🚀": {
+     "metadata": {},
+     "values": [
+      26.850000000000023,
+      28.350000000000023
+     ]
+    }
+   }
+  }
+ }
+}

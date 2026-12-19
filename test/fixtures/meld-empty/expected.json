@@ -1,0 +1,24 @@
+{
+ "format": "meld",
+ "metadata": {},
+ "objects": {},
+ "tables": {
+  "N": {
+   "metadata": {},
+   "variables": {}
+  },
+  "Z": {
+   "metadata": {},
+   "variables": {
+    "a": {
+     "metadata": {},
+     "values": []
+    },
+    "b": {
+     "metadata": {},
+     "values": []
+    }
+   }
+  }
+ }
+}

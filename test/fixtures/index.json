@@ -1,0 +1,229 @@
+{
+ "version": "v01",
+ "fixtures": [
+  {
+   "name": "wall-basic",
+   "file": "wall-basic/basic.wll",
+   "expected": "wall-basic/expected.json",
+   "truncated": false,
+   "covers": [
+    "1.1",
+    "1.2",
+    "3"
+   ],
+   "description": "One table of float 64 signals; every optional header key omitted."
+  },
+  {
+   "name": "wall-full",
+   "file": "wall-full/full.wll",
+   "expected": "wall-full/expected.json",
+   "truncated": false,
+   "covers": [
+    "3",
+    "5.1",
+    "5.2",
+    "8.1",
+    "8.2"
+   ],
+   "description": "Aliases with inv and aff on floats, ints, booleans and strings, transform strings with spaces and exponents, objects with nested values and replaced fields, and metadata at every level."
+  },
+  {
+   "name": "wall-interleaved",
+   "file": "wall-interleaved/interleaved.wll",
+   "expected": "wall-interleaved/expected.json",
+   "truncated": false,
+   "covers": [
+    "5.1"
+   ],
+   "description": "Two tables written at different rates, with object entries between their rows."
+  },
+  {
+   "name": "wall-tolerant",
+   "file": "wall-tolerant/tolerant.wll",
+   "expected": "wall-tolerant/expected.json",
+   "truncated": false,
+   "covers": [
+    "3.3",
+    "3.4",
+    "5.1.4"
+   ],
+   "description": "What readers must accept from existing writers: nil for optional maps, unknown header keys at every level, and an entry for an undeclared name."
+  },
+  {
+   "name": "wall-truncated-entry",
+   "file": "wall-truncated-entry/truncated-entry.wll",
+   "expected": "wall-truncated-entry/expected.json",
+   "truncated": true,
+   "covers": [
+    "9.1"
+   ],
+   "description": "The last entry's length runs past the end of the file, as when a writer is interrupted. Readers return the complete rows and should report the truncation."
+  },
+  {
+   "name": "wall-truncated-length",
+   "file": "wall-truncated-length/truncated-length.wll",
+   "expected": "wall-truncated-length/expected.json",
+   "truncated": true,
+   "covers": [
+    "9.1"
+   ],
+   "description": "The file ends two bytes into an entry length."
+  },
+  {
+   "name": "wall-empty",
+   "file": "wall-empty/empty.wll",
+   "expected": "wall-empty/expected.json",
+   "truncated": false,
+   "covers": [
+    "5.1"
+   ],
+   "description": "A table with no rows, a table with no signals, and an object with no fields."
+  },
+  {
+   "name": "meld-float64",
+   "file": "meld-float64/float64.mld",
+   "expected": "meld-float64/expected.json",
+   "truncated": false,
+   "covers": [
+    "1.3",
+    "2.2",
+    "6",
+    "5.4"
+   ],
+   "description": "Float 64 columns, an object, metadata at every level, comp written as false."
+  },
+  {
+   "name": "meld-float32",
+   "file": "meld-float32/float32.mld",
+   "expected": "meld-float32/expected.json",
+   "truncated": false,
+   "covers": [
+    "2.2.1"
+   ],
+   "description": "Float 32 columns; readers return the float 32 values exactly, widened to double."
+  },
+  {
+   "name": "meld-compressed",
+   "file": "meld-compressed/compressed.mld",
+   "expected": "meld-compressed/expected.json",
+   "truncated": false,
+   "covers": [
+    "7",
+    "5.3.3"
+   ],
+   "description": "comp true: every block is an independent bzip2 stream; aliases share a block."
+  },
+  {
+   "name": "meld-types",
+   "file": "meld-types/types.mld",
+   "expected": "meld-types/expected.json",
+   "truncated": false,
+   "covers": [
+    "2.1",
+    "2.2",
+    "2.3",
+    "8.2"
+   ],
+   "description": "Columns of booleans, integers across the full 64-bit range, strings of every msgpack string width (including str 8), maps, arrays and nil, and one column mixing float 32 and float 64. Aliases apply aff to an integer column (float results)."
+  },
+  {
+   "name": "meld-unicode",
+   "file": "meld-unicode/unicode.mld",
+   "expected": "meld-unicode/expected.json",
+   "truncated": false,
+   "covers": [
+    "2.1",
+    "4"
+   ],
+   "description": "Table, variable, object and metadata names outside ASCII."
+  },
+  {
+   "name": "meld-empty",
+   "file": "meld-empty/empty.mld",
+   "expected": "meld-empty/expected.json",
+   "truncated": false,
+   "covers": [
+    "5.3"
+   ],
+   "description": "A table of zero-length columns, a table with no variables, and no objects."
+  },
+  {
+   "name": "meld-jrecon-style",
+   "file": "meld-jrecon-style/jrecon-style.mld",
+   "expected": "meld-jrecon-style/expected.json",
+   "truncated": false,
+   "covers": [
+    "3",
+    "6.3",
+    "8.1.4"
+   ],
+   "description": "The shape jrecon writes: no comp key, \"t\": \"\" on untransformed variables, a vmeta entry for every variable, and stale header bytes in the padding."
+  },
+  {
+   "name": "meld-wide-reservation",
+   "file": "meld-wide-reservation/wide-reservation.mld",
+   "expected": "meld-wide-reservation/expected.json",
+   "truncated": false,
+   "covers": [
+    "6.1",
+    "6.2"
+   ],
+   "description": "Header space reserved with 9-byte placeholders, as for files that may reach 4 GiB, so the rewritten header is followed by a long run of zero padding."
+  },
+  {
+   "name": "meld-tolerant",
+   "file": "meld-tolerant/tolerant.mld",
+   "expected": "meld-tolerant/expected.json",
+   "truncated": false,
+   "covers": [
+    "3.3",
+    "3.4"
+   ],
+   "description": "nil for every optional map, and unknown keys in the header, a table, a variable's offsets and an object."
+  },
+  {
+   "name": "legacy-pyrecon-py2-meld",
+   "file": "legacy-pyrecon-py2-meld/fullRobot.mld",
+   "truncated": false,
+   "covers": [
+    "2.1.2",
+    "2.2.1",
+    "6"
+   ],
+   "description": "Written by the Python 2 implementation (dsres2meld on a Modelica robot model): legacy msgpack raw strings, float 32 data, 5-byte placeholders. Too large for an expected.json, so checks.json samples it.",
+   "checks": "legacy-pyrecon-py2-meld/checks.json"
+  },
+  {
+   "name": "legacy-crecon-wall",
+   "file": "legacy-crecon-wall/crecon.wll",
+   "truncated": false,
+   "covers": [
+    "2.1.2",
+    "8.2"
+   ],
+   "description": "The first 50 entries of a wall written by crecon (msgpack-c 0.5.6, raw strings): 100 signals and 100 aliases using inv and aff. A byte-exact prefix of jrecon's test.wll ending on an entry boundary.",
+   "expected": "legacy-crecon-wall/expected.json"
+  },
+  {
+   "name": "legacy-crecon-broken-wall",
+   "file": "legacy-crecon-broken-wall/crecon-broken.wll",
+   "truncated": true,
+   "covers": [
+    "9.2"
+   ],
+   "corrupt": true,
+   "description": "A byte-exact prefix of jrecon's broken_test.wll. Its first entry has length 0, which is not valid msgpack; the bytes after it, read as a length, give 2175233401. Readers may stop there with no rows (as expected.json shows) or report the file as corrupt.",
+   "expected": "legacy-crecon-broken-wall/expected.json"
+  },
+  {
+   "name": "error-bad-identifier",
+   "file": "error-bad-identifier/bad-identifier.mld",
+   "error": true,
+   "covers": [
+    "1.1.4",
+    "11.2"
+   ],
+   "description": "A future version identifier: readers must reject the file."
+  }
+ ]
+}

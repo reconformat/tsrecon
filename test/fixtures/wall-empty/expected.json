@@ -1,0 +1,25 @@
+{
+ "format": "wall",
+ "metadata": {},
+ "objects": {
+  "o": {
+   "fields": {},
+   "metadata": {}
+  }
+ },
+ "tables": {
+  "E": {
+   "metadata": {},
+   "variables": {}
+  },
+  "T": {
+   "metadata": {},
+   "variables": {
+    "a": {
+     "metadata": {},
+     "values": []
+    }
+   }
+  }
+ }
+}

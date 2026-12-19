@@ -4,8 +4,17 @@ TypeScript implementation of the [recon](https://github.com/reconformat/recon-sp
 `meld` formats for simulation results, for browsers and Node.
 
 > **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
-> Range requests, Node files), a msgpack decoder and transforms (`inv`, `aff`). Still to come: the
-> meld and wall readers, and writers.
+> Range requests, Node files), msgpack, transforms and the meld reader. Still to come: bzip2, the
+> wall reader and the writers.
+
+```ts
+import { openMeld } from '@reconformat/recon';
+
+const meld = await openMeld('https://example.com/results.mld'); // one request for the header
+const table = meld.tableOf('body.v');
+const v = await table?.data('body.v'); // one Range request: a Float64Array, transformed
+const [t, x] = (await table?.columns(['time', 'body.x']))?.values() ?? []; // neighbours in one request
+```
 
 ```ts
 import { detectFormat } from '@reconformat/recon'; // any runtime
