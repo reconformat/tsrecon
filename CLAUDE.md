@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms and T4 meld reader done; T5 bz2 next).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader and T5 bzip2 done; T6 wall reader next).
 
 ## Commands
 
@@ -85,14 +85,19 @@ npm run docs                      # typedoc -> docs/ (warnings are errors)
   untransformed in a byte-bounded LRU keyed by block (`offset:length`), so an alias reuses its
   signal's column; concurrent reads of one block share one request. Invalid transforms warn once
   (`onWarning`) and read untransformed (8.3). Blocks overlapping the header are refused; one past
-  the end fails in `readExactly` (no size request). Compressed blocks need `options.decompress`
-  until T5 (the header is readable; data never returned undecoded, 7.4). Reading all 5901
+  the end fails in `readExactly` (no size request). Compressed blocks go through `options.decompress`,
+  by default `bzip2.ts` loaded with a dynamic `import()` (its own ~9 KB chunk in dist). Reading all 5901
   variables of fullRobot.mld takes about 55 ms on Node.
+- `bzip2.ts`: `bunzip2`, our own decoder written from the format (not a port; D6 said port a small
+  MIT bunzip). Multi-stream; checks block and stream CRCs and bounds every count, so damage throws
+  `ReconFormatError`; randomised blocks (bzip2 ≤ 0.9.0) are refused. 13-32 MB/s on Node, about
+  half libbzip2's speed. Not exported from the main entry, so bundlers keep it lazy.
+  `test/data/bzip2/make.py` makes the test vectors with Python's bz2 (libbzip2).
 - `node.ts`: `fromFile(path)` (FileHandle, positional reads, `await using` closes it),
   `detectFileFormat`.
 
 ## Decisions taken in ../PLAN.md
 
 - D3: published as `@reconformat/recon` on npm, with provenance (T8).
-- D6: bz2 is decoded in TypeScript (a port of a small MIT bunzip, lazy-loaded); no compressed
-  writing in v1.
+- D6: bz2 is decoded in TypeScript (lazy-loaded); no compressed writing in v1. T5 wrote the decoder
+  rather than port one.

@@ -30,8 +30,8 @@ export interface MeldOptions extends UrlSourceOptions {
   /** Decoded columns kept for reuse, in bytes (roughly). Defaults to 64 MiB; 0 turns caching off. */
   cacheBytes?: number;
   /**
-   * Decompresses one bzip2 block of a compressed meld (section 7). Without it,
-   * a compressed meld's header can be read but its data cannot.
+   * Decompresses one block of a compressed meld (section 7). Defaults to the
+   * built-in bzip2 decoder, loaded only when a compressed meld is first read.
    */
   decompress?: (block: Uint8Array) => Uint8Array | Promise<Uint8Array>;
   /** Told about problems that do not stop reading, such as an invalid transform (8.3). Defaults to `console.warn`. */
@@ -453,11 +453,7 @@ export class MeldReader {
 
   private async unpackBlock(raw: Uint8Array): Promise<Uint8Array> {
     if (!this.compressed) return raw;
-    const decompress = this.options.decompress;
-    if (!decompress) {
-      // 7.4: never return undecoded bytes
-      throw new ReconError('This meld is bzip2-compressed: pass a decompress function to read its data');
-    }
+    const decompress = this.options.decompress ?? (await import('./bzip2.js')).bunzip2;
     return decompress(raw);
   }
 

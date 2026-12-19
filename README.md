@@ -4,8 +4,8 @@ TypeScript implementation of the [recon](https://github.com/reconformat/recon-sp
 `meld` formats for simulation results, for browsers and Node.
 
 > **Status: in development.** So far: format detection, byte sources (memory, Blob/File, URL with
-> Range requests, Node files), msgpack, transforms and the meld reader. Still to come: bzip2, the
-> wall reader and the writers.
+> Range requests, Node files), msgpack, transforms and the meld reader, compressed melds included
+> (a bzip2 decoder loaded only when needed). Still to come: the wall reader and the writers.
 
 ```ts
 import { openMeld } from '@reconformat/recon';

@@ -26,13 +26,6 @@ export function meldConformance(
         }
         const meld: MeldReader = await openMeld(await source(f.file), { onWarning: () => undefined });
         try {
-          if (meld.compressed) {
-            // bzip2 comes in T5: the header is readable, the data must not be returned undecoded (7.4)
-            expect(meld.tables.size).toBeGreaterThan(0);
-            const table = [...meld.tables.values()][0];
-            await expect(table?.data(table.variables[0] ?? '')).rejects.toThrow(/compressed/);
-            return;
-          }
           const actual = await canonicalMeld(meld);
           const problems = f.expected
             ? compare(parseJson(await loadText(f.expected)), actual)
