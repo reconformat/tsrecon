@@ -25,3 +25,5 @@ export {
 export type { NumericArray, Transform } from './transform.js';
 export { MeldObject, MeldReader, MeldTable, MissingDataError, openMeld } from './meld.js';
 export type { DataOptions, MeldInput, MeldOptions } from './meld.js';
+export { openWall, Wall, WallObject, WallParser, WallTable } from './wall.js';
+export type { WallInput, WallOptions, WallParserOptions } from './wall.js';

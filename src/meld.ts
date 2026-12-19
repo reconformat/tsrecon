@@ -3,19 +3,17 @@ import { IDENTIFIER_LENGTH, MELD_IDENTIFIER } from './format.js';
 import { decode, MsgpackReader, type ReconMap, type ReconValue } from './msgpack.js';
 import {
   fromBytes,
+  isSource,
   readExactly,
   type BytesLike,
   type RandomAccessSource,
   type ReadOptions,
 } from './source.js';
-import {
-  applyTransformToArray,
-  applyTransformToNumbers,
-  InvalidTransformError,
-  parseTransform,
-  type Transform,
-} from './transform.js';
+import { asMap, isMap, own, present, toNumbers, type Column, type DataOptions } from './column.js';
+import { InvalidTransformError, parseTransform, type Transform } from './transform.js';
 import { fromUrl, type UrlSourceOptions } from './url.js';
+
+export type { DataOptions } from './column.js';
 
 /** A variable's or object's data cannot be read because the header does not locate it (6.4). */
 export class MissingDataError extends ReconError {}
@@ -40,37 +38,10 @@ export interface MeldOptions extends UrlSourceOptions {
   signal?: AbortSignal;
 }
 
-/** Options for reading one variable. */
-export interface DataOptions extends ReadOptions {
-  /**
-   * `'auto'` (the default) returns a `Float64Array` when every value is a
-   * number that a double holds exactly, else an array of values. `'never'`
-   * always returns an array of values.
-   */
-  numeric?: 'auto' | 'never';
-}
-
 /** Where a block is: absolute offset and length in bytes. */
 interface Block {
   readonly offset: number;
   readonly length: number;
-}
-
-/** A decoded, untransformed column: numbers, or values of any type. */
-type Column = { readonly numbers: Float64Array } | { readonly values: ReconValue[] };
-
-function asMap(value: ReconValue | undefined): ReconMap {
-  // 3.3: absent, nil and {} are the same; anything else that is not a map is ignored too
-  return value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    !(value instanceof Uint8Array)
-    ? value
-    : {};
-}
-
-function own(map: ReconMap, key: string): ReconValue | undefined {
-  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
 }
 
 /** An offset or length: a non-negative integer, else undefined (6.4: missing data). */
@@ -237,17 +208,7 @@ export class MeldTable {
    * @throws {@link ReconFormatError} if any value is not a number or nil
    */
   async numbers(variable: string, options?: ReadOptions): Promise<Float64Array> {
-    const data = await this.data(variable, options);
-    if (data instanceof Float64Array) return data;
-    const out = new Float64Array(data.length);
-    for (let i = 0; i < data.length; i++) {
-      const v = data[i];
-      if (typeof v === 'number') out[i] = v;
-      else if (typeof v === 'bigint') out[i] = Number(v);
-      else if (v === null) out[i] = NaN;
-      else throw new ReconFormatError(`${this.name}.${variable} holds ${typeof v} values, not numbers`);
-    }
-    return out;
+    return toNumbers(`${this.name}.${variable}`, await this.data(variable, options));
   }
 
   /**
@@ -299,16 +260,7 @@ export class MeldTable {
   }
 
   private present(variable: string, column: Column, numeric: 'auto' | 'never'): Float64Array | ReconValue[] {
-    const transform = this.parsedTransform(variable);
-    if ('numbers' in column) {
-      if (numeric === 'auto') {
-        // A copy, transformed in place: the cached column stays as read
-        return applyTransformToNumbers(transform, column.numbers.slice(), true);
-      }
-      return applyTransformToArray(transform, Array.from(column.numbers));
-    }
-    const values = applyTransformToArray(transform, column.values);
-    return values === column.values ? column.values.slice() : values;
+    return present(this.parsedTransform(variable), column, numeric);
   }
 }
 
@@ -346,7 +298,7 @@ export class MeldObject {
       throw new MissingDataError(`The fields of object ${this.name} were never written (6.4)`);
     }
     const value = decode(await this.file.blockBytes(this.location, options));
-    if (value === null || typeof value !== 'object' || Array.isArray(value) || value instanceof Uint8Array) {
+    if (!isMap(value)) {
       throw new ReconFormatError(`The block of object ${this.name} is not a map (5.4)`);
     }
     return value;
@@ -528,15 +480,6 @@ export class MeldReader {
   }
 }
 
-function isSource(input: unknown): input is RandomAccessSource {
-  return (
-    typeof input === 'object' &&
-    input !== null &&
-    typeof (input as RandomAccessSource).read === 'function' &&
-    typeof (input as RandomAccessSource).size === 'function'
-  );
-}
-
 /** Anything {@link openMeld} can read from. */
 export type MeldInput = RandomAccessSource | string | URL | BytesLike;
 
@@ -573,12 +516,7 @@ export async function openMeld(input: MeldInput, options: MeldOptions = {}): Pro
             : e;
         });
   const header = decode(headerBytes);
-  if (
-    header === null ||
-    typeof header !== 'object' ||
-    Array.isArray(header) ||
-    header instanceof Uint8Array
-  ) {
+  if (!isMap(header)) {
     throw new ReconFormatError('The header is not a msgpack map');
   }
   return new MeldReader(source, header, headerEnd, options);

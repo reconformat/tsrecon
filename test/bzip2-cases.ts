@@ -41,7 +41,8 @@ export function bzip2Cases(load: (file: string) => Promise<Uint8Array>): void {
         }
       }
       expect(refused).toBe(Math.ceil((good.length - 4) / Math.floor(good.length / 97)));
-    });
+      // 97 decodes of a 250 KB stream: seconds when other test files run alongside
+    }, 30_000);
 
     it('refuses truncated data, trailing bytes and other formats', async () => {
       const good = await load('text.bz2');
