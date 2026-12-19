@@ -13,3 +13,13 @@ export { fromBytes, readExactly } from './source.js';
 export type { BytesLike, RandomAccessSource, ReadOptions } from './source.js';
 export { DEFAULT_PREFETCH, fromUrl } from './url.js';
 export type { UrlSourceOptions } from './url.js';
+export {
+  applyTransform,
+  applyTransformToArray,
+  applyTransformToNumbers,
+  formatTransform,
+  InvalidTransformError,
+  isValidTransform,
+  parseTransform,
+} from './transform.js';
+export type { NumericArray, Transform } from './transform.js';
