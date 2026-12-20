@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /** The demo page: open a recon file, list its variables, plot one against the table's first. */
 import {
   detectFormat,

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';

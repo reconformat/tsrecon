@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * Writing wall and meld files. Melds may be gzip-compressed, with the shuffle
  * filter on columns of doubles (CLARIFICATIONS.md 7.6, 7.7; D12); walls are

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { fromUrl } from '../src/index.js';
 import { meldConformance } from './meld-conformance.js';
 

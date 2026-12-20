@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * The conformance fixtures' canonical JSON (test/fixtures/README.md) and the
  * comparison of recon-spec's tools/compare.py, shared by the Node and browser

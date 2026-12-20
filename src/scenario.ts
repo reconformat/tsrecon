@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * `recon-write SCENARIO OUT`: writes a recon-spec read/write matrix scenario
  * (recon-spec `matrix/README.md`) with tsrecon's writers, as a wall if OUT

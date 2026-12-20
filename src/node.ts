@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * Everything in `@reconformat/recon`, plus access to files through Node's `fs`.
  *

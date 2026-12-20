@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * Reading wall files: a header, then entries appended as a simulation runs
  * (CLARIFICATIONS.md 1.2, 5.1, 5.2 and 9). A wall is read in one pass, so

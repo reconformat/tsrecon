@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * The wall conformance fixtures, run against whatever opens them: files on
  * Node, URLs (one streamed GET) in the browser.

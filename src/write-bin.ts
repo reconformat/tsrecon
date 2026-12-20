@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { main } from './scenario.js';
 
 process.exitCode = await main(

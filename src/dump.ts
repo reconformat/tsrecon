@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * The canonical JSON form of a recon file, as recon-spec's conformance
  * fixtures and every implementation's `recon-dump` give it

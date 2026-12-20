@@ -8,7 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `meld` simulation-results formats, for browsers and Node. The format is specified in
 `../recon-spec/SPEC.md` plus the normative `../recon-spec/CLARIFICATIONS.md`; the conformance
 fixtures are in `../recon-spec/fixtures`. Siblings: `../pyrecon` (reference), `../jrecon`,
-`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2, T6 wall reader, T7 writers, T8 release tooling and T9 gzip/shuffle done; the first npm release waits on a go-ahead).
+`../crecon`. The work plan is `../PLAN.md`, phase T (T1 scaffold, T2 I/O + msgpack, T3 transforms, T4 meld reader, T5 bzip2, T6 wall reader, T7 writers, T8 release tooling and T9 gzip/shuffle done). 0.1.0 is ready to tag; it waits on the one-time npm
+setup (README.md, "Releasing": the `@reconformat` org, an `NPM_TOKEN` secret for the first publish,
+then a trusted publisher). Licence: MIT, Copyright (c) 2026 CAE Tech Limited only. Every source
+file starts with `// Copyright (c) 2026 CAE Tech Limited` and `// SPDX-License-Identifier: MIT`
+(after the shebang in the bin entries). Any third-party code that ends up in the demo bundle is
+named in `demo/THIRD-PARTY-NOTICES.md`.
 
 ## Commands
 
@@ -52,8 +57,9 @@ python ../recon-spec/tools/check.py node dist/cli/recon-dump.mjs   # the spec's 
   one Linux job runs the browser project, one builds the docs and demo, and one runs
   recon-spec's `tools/check.py` (pinned to the fixtures' commit) against the built `recon-dump`.
   No macOS (free-plan runners never start). `release.yml` runs on a `v*` tag matching
-  package.json: check, `npm publish --provenance` (trusted publishing, OIDC), demo + typedoc to
-  GitHub Pages.
+  package.json: check, `npm publish --provenance` (trusted publishing, OIDC; `NPM_TOKEN` only
+  for the first publish), a GitHub release with the `npm pack` tarball and the `CHANGELOG.md`
+  section headed `## X.Y.Z` (no date in headings), and demo + typedoc to GitHub Pages.
 
 ## Architecture
 

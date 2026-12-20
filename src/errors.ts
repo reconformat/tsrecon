@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /** Base class of every error this package throws. */
 export class ReconError extends Error {
   constructor(message: string, options?: ErrorOptions) {

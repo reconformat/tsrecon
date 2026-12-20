@@ -121,11 +121,49 @@ npm run check                     # type-check, lint, build, then test on Node a
 | `npm run demo`         | The demo page on a Vite dev server, with the fixtures as samples            |
 | `npm run demo:build`   | The demo page into `demo/dist/` for GitHub Pages                            |
 
-Releasing: set the version in package.json, commit, and push a tag `v<version>`.
-`.github/workflows/release.yml` checks the package, publishes it to npm with provenance (a
-pre-release version goes to the `next` tag) and deploys the demo and API reference to GitHub
-Pages. Its header lists the one-time npm and Pages setup.
+## Releasing
+
+Set the version in package.json (and package-lock.json), give `CHANGELOG.md` a `## <version>`
+section, merge to `main`, then push a tag `v<version>`. `.github/workflows/release.yml` then:
+
+1. checks the tag matches package.json and runs `npm run check` and the docs build;
+2. runs `npm publish --provenance --access public` (a pre-release version such as `1.0.0-rc.1`
+   goes to the `next` tag, not `latest`);
+3. creates a GitHub release with the `npm pack` tarball and that CHANGELOG section;
+4. deploys the demo page and API reference to GitHub Pages
+   (https://reconformat.github.io/tsrecon/; Pages is already set to deploy from GitHub Actions).
+
+### One-time npm setup
+
+1. On npmjs.com, create the organisation `reconformat` (free plan). This creates the
+   `@reconformat` scope.
+2. The first publish needs a token, because npm only lets you add a trusted publisher to a package
+   that already exists. Create a granular access token that can read and write packages in
+   `@reconformat`, and add it as the repository secret `NPM_TOKEN` (Settings → Secrets and
+   variables → Actions).
+3. Once 0.1.0 is on npm, open the package's Settings → Trusted publishing → GitHub Actions and
+   add organisation `reconformat`, repository `tsrecon`, workflow `release.yml` and environment
+   `npm`. Then delete the `NPM_TOKEN` secret and revoke the token: later releases authenticate by
+   OIDC, and no token is stored.
+
+Optionally create the GitHub environment `npm` with a required reviewer, so each publish waits for
+approval. If it does not exist, GitHub creates it on the first run.
+
+### 0.1.0
+
+package.json says `0.1.0` and CHANGELOG.md has its section. After the npm setup:
+
+```
+git checkout main && git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT, Copyright (c) 2026 CAE Tech Limited. See [LICENSE](LICENSE).
+
+The package has no runtime dependencies and bundles no third-party code: its msgpack and bzip2
+codecs are its own. The demo page (not part of the package) contains a module-preload helper that
+Vite adds to the pages it builds. Its MIT notice is in
+[demo/THIRD-PARTY-NOTICES.md](demo/THIRD-PARTY-NOTICES.md), and the built page carries it.
