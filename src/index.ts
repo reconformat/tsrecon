@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * Read and write recon wall and meld files. This entry point works in browsers,
  * Node and other JavaScript runtimes; Node file access is in `@reconformat/recon/node`.

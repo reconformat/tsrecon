@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest';
 import { detectFormat, MELD_IDENTIFIER, WALL_IDENTIFIER } from '../src/index.js';
 

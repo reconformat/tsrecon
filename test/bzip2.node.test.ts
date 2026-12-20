@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { bzip2Cases } from './bzip2-cases.js';

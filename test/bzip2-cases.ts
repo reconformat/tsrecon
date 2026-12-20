@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /** The bzip2 vectors in test/data/bzip2 (made by make.py with libbzip2), run on Node and in Chromium. */
 import { describe, expect, it } from 'vitest';
 import { bunzip2 } from '../src/bzip2.js';

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * Every conformance fixture, read, written again by our writers, and read
  * back: the result must still match the fixture's expected JSON. Walls are

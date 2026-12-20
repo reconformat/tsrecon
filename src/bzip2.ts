@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * A bzip2 decompressor, written from the format as libbzip2 1.0 writes it, for
  * compressed meld blocks (CLARIFICATIONS.md section 7). Decoding only: tsrecon

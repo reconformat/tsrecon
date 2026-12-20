@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * `recon-dump FILE|URL`: prints a wall or meld as canonical JSON (recon-spec
  * `fixtures/README.md`), for recon-spec's `tools/check.py` and the

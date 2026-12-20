@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { ReconError, ReconFormatError, UnsupportedCodecError, UnsupportedFilterError } from './errors.js';
 import { gunzip, unshuffle } from './codec.js';
 import { IDENTIFIER_LENGTH, MELD_IDENTIFIER } from './format.js';

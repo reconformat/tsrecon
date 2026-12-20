@@ -1,3 +1,5 @@
+# Copyright (c) 2026 CAE Tech Limited
+# SPDX-License-Identifier: MIT
 """
 Makes the bzip2 test vectors with Python's bz2 module (libbzip2).
 

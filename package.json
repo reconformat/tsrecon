@@ -1,9 +1,9 @@
 {
   "name": "@reconformat/recon",
-  "version": "0.1.0-dev",
+  "version": "0.1.0",
   "description": "Read and write recon wall and meld simulation results in the browser and on Node.",
   "license": "MIT",
-  "author": "The recon contributors",
+  "author": "CAE Tech Limited",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/reconformat/tsrecon.git"
@@ -28,7 +28,8 @@
     "recon-write": "./dist/cli/recon-write.mjs"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

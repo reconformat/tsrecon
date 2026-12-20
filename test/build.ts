@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /** A small msgpack encoder and meld builder for tests. */
 
 /** Encoded as uint 64 whatever its value, so offsets have a fixed size. */

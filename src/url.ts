@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 import { HttpError, ReconFormatError, SourceChangedError } from './errors.js';
 import { checkRange, type RandomAccessSource, type ReadOptions } from './source.js';
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * The meld conformance fixtures, run against whatever opens them: files on
  * Node, URLs (HTTP Range) in the browser.

@@ -1,12 +1,15 @@
 name: Release
 
 # Pushing a tag vX.Y.Z (matching package.json's version) checks the package, publishes it to npm
-# with provenance, and puts the demo page and API reference on GitHub Pages.
+# with provenance, creates a GitHub release with the package tarball attached, and puts the demo
+# page and API reference on GitHub Pages.
 #
-# One-time setup:
-# - npm: add this repository and workflow (release.yml) as a trusted publisher of
-#   @reconformat/recon (npmjs.com, package settings). Publishing uses OIDC: no token is stored.
-#   For the very first publish, before the package exists on npm, set an NPM_TOKEN secret instead.
+# One-time setup (README.md, "Releasing", has the details):
+# - npm: create the @reconformat organisation (scope). For the very first publish, before the
+#   package exists on npm, add a repository secret NPM_TOKEN (a granular access token that can
+#   publish to @reconformat). Then add this repository and workflow (release.yml, environment npm)
+#   as a trusted publisher of @reconformat/recon (npmjs.com, package settings) and delete the
+#   secret: publishing then uses OIDC and no token is stored.
 # - GitHub: Settings > Pages > Source: GitHub Actions.
 
 on:
@@ -67,6 +70,33 @@ jobs:
           npm publish --provenance --access public --tag "$tag"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack
+      # The notes are the CHANGELOG.md section headed "## X.Y.Z"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes=$(awk -v v="## $version" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)
+          prerelease=
+          case "$version" in *-*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" reconformat-recon-"$version".tgz \
+            --title "@reconformat/recon $version" --notes "$notes" $prerelease
 
   pages:
     name: Demo and API docs to GitHub Pages

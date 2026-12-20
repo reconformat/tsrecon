@@ -1,3 +1,5 @@
+// Copyright (c) 2026 CAE Tech Limited
+// SPDX-License-Identifier: MIT
 /**
  * What the meld and wall readers share: header map helpers, and turning a
  * decoded column into what callers get.
